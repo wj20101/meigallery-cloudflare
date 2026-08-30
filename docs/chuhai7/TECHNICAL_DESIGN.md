@@ -15,6 +15,7 @@
 相关文档：
 
 - [目标站研究证据](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md)。
+- [落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)。
 - [UI/UX 设计文档](UI_UX_DESIGN.md)。
 - [现有项目技术设计](../TECHNICAL_SPEC.md)。
 - [现有广告归因架构](../AD_PLATFORM_ARCHITECTURE.md)。

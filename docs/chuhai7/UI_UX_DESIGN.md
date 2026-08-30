@@ -17,6 +17,7 @@
 - [产品需求文档](PRODUCT_REQUIREMENTS.md)：功能、规则、角色与验收。
 - [技术设计文档](TECHNICAL_DESIGN.md)：Schema、API、状态机和安全。
 - [目标站研究证据](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md)：观察事实，不是视觉实现规范。
+- [落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)：模板编号、内容形态、交互和 QA 证据。
 - [现有 MeiGallery UI 规范](../UI_DESIGN.md)：品牌和通用后台组件来源。
 
 ### 0.1 设计范围
