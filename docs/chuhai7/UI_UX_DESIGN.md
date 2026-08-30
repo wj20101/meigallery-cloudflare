@@ -12,6 +12,8 @@
 
 本文定义营销工作台的信息架构、设计语言、页面目录、关键流程、组件、状态、响应式、可访问性、文案和设计验收。它不是目标站界面的像素复制，而是在现有 MeiGallery 设计系统上重组相同问题域。
 
+落地页模板的源码证据、两种布局配置及 Web/移动端逐项验收由[全量模板源码与响应式复核](LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md)和[落地页模板 Web/移动端 UI 设计](LANDING_PAGE_TEMPLATE_UI_DESIGN.md)补充；发生冲突时，本文负责后台全局体验，专项文档负责模板预览与发布页响应式细节。
+
 关联基线：
 
 - [产品需求文档](PRODUCT_REQUIREMENTS.md)：功能、规则、角色与验收。
@@ -442,7 +444,8 @@ system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", 
 #### 模板卡
 
 - 9:16 静态截图为主；图片 lazy load。
-- 名称、语言、分类、更新时间、合规状态、收藏。
+- 名称、语言、分类、布局配置、更新时间、授权/合规状态、收藏。
+- `mobile_column` 标记为“居中移动栏”，`responsive_full` 标记为“全宽响应式”；支持 Web 的模板提供桌面截图入口。
 - 主操作“使用模板”，次操作“预览”。
 - 无权限管理者不显示编辑/下架。
 - 风险行业显示限制 badge，不用含糊图标。
@@ -451,6 +454,7 @@ system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", 
 
 - 打开独立预览页或大尺寸 Dialog。
 - 展示手机/桌面切换、模板说明、组件清单、授权摘要和适用限制。
+- 手机使用 390×844、桌面使用 1440×900 逻辑视口；缩略图状态不得冒充真实响应式页面。
 - 真实脚本、外跳、表单和 Pixel 均禁用。
 - “使用模板”进入新建确认，不直接创建资源。
 
@@ -460,6 +464,7 @@ system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", 
 - 授权来源和审核证据为一级区块。
 - 政策限制以结构化选项表达，不只写备注。
 - 发布/下架需要影响说明；已被复制页面不自动删除。
+- 版本必须保存 `layout_profile`、Web/移动截图、支持视口和响应式检查结果；任一必测视口发生横向溢出时阻断上架。
 
 ## 7. 表单与线索
 

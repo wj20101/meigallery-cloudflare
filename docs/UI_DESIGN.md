@@ -2,6 +2,8 @@
 
 当前 UI 状态以 `docs/PROJECT_STATUS.md`、`docs/TECHNICAL_SPEC.md` 和本文为准。后台数据分析大盘专项设计见 `docs/UI_DATA_ANALYTICS_DASHBOARD.md`。
 
+海外营销工作台及落地页模板的专项设计见 `docs/chuhai7/UI_UX_DESIGN.md`；模板 Web/移动端布局、预览和发布验收见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_UI_DESIGN.md`，其证据矩阵见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md`。
+
 ## 1. 设计目标
 
 - 面向手机端和网页端，优先保证浏览效率、图片展示质量和搜索筛选体验。

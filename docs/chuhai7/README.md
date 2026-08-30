@@ -1,6 +1,6 @@
 # 海外营销与落地页平台文档总索引
 
-> 文档集状态：`Draft v0.9`
+> 文档集状态：`Draft v0.9 / Evidence v1.1`
 >
 > 基线日期：2026-08-30
 >
@@ -24,7 +24,9 @@
 | [产品需求文档](./PRODUCT_REQUIREMENTS.md) | 产品范围、角色、功能需求、业务规则、状态机、非功能要求、指标、验收标准 | 产品、运营、设计、研发、测试、合规 | `Draft v0.9` |
 | [技术设计文档](./TECHNICAL_DESIGN.md) | Cloudflare 架构、数据模型、API、发布链路、安全、可观测性、测试和迁移 | 架构、后端、前端、运维、安全、测试 | `Draft v0.9` |
 | [UI/UX 设计文档](./UI_UX_DESIGN.md) | 信息架构、页面规格、编辑器布局、设计系统、响应式、无障碍和设计验收 | 设计、产品、前端、测试 | `Draft v0.9` |
-| [落地页功能与全量模板复核](./LANDING_PAGE_TEMPLATE_AUDIT.md) | 63 个模板清单、55+17 组件、列表、Pixel、表单、统计、域名和 QA 复核 | 产品、设计、研发、测试、合规 | `Evidence Snapshot v1.0` |
+| [落地页功能与全量模板复核](./LANDING_PAGE_TEMPLATE_AUDIT.md) | 63 个模板清单、55+17 组件、列表、Pixel、表单、统计、域名和 QA 复核 | 产品、设计、研发、测试、合规 | `Evidence Snapshot v1.1` |
+| [全量模板源码与响应式复核](./LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md) | “全部模板”63/63 的源码摘要、Web/移动布局、断点、表单/媒体信号和逐项 QA 矩阵 | 设计、前端、测试、合规 | `Evidence Snapshot v1.1` |
+| [落地页模板 Web/移动端 UI 设计](./LANDING_PAGE_TEMPLATE_UI_DESIGN.md) | 两种布局配置、模板库/详情/预览、响应式组件、断点、无障碍和发布验收 | 设计、产品、前端、测试 | `Design Specification v1.0` |
 | [落地页功能复刻与模板重建实施规范](./LANDING_PAGE_REPLICATION_SPEC.md) | 截图审计、功能等价边界、55 组件映射、12 类模板蓝图、数据合同、开发顺序和验收 | 产品、设计、研发、测试、合规 | `Implementation Specification v1.0` |
 | [CHUHAI7 产品功能与技术全景分析](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md) | 只读观察、证据标签、竞品能力、技术线索和可行性研究 | 产品、架构、合规 | `Evidence Snapshot` |
 
@@ -42,9 +44,9 @@
 1. 项目级安全、权限、部署和唯一归因事实约束，以仓库根目录 `AGENTS.md`、`docs/TECHNICAL_SPEC.md` 和 `docs/AD_PLATFORM_ARCHITECTURE.md` 为最高约束；
 2. 本功能域的产品范围和业务规则，以 `PRODUCT_REQUIREMENTS.md` 为准；
 3. 已确认需求的实现契约，以 `TECHNICAL_DESIGN.md` 为准；
-4. 页面结构、交互和视觉验收，以 `UI_UX_DESIGN.md` 为准；
+4. 页面结构、交互和视觉验收，以 `UI_UX_DESIGN.md` 为准；模板 Web/移动端的详细布局和截图验收由 `LANDING_PAGE_TEMPLATE_UI_DESIGN.md` 补充；
 5. 原始竞品分析只作为证据来源，不直接构成开发需求；
-6. 落地页与模板专项复核是全量观察证据，不授权复制其中的素材、品牌、文案或高风险业务内容；
+6. 落地页与模板专项复核及源码响应式矩阵是全量观察证据，不授权复制其中的源码、素材、品牌、文案或高风险业务内容；
 7. 落地页复刻实施规范负责把研究编号映射到我方组件、蓝图和交付阶段，但不得覆盖产品、技术或 UI/UX 权威基线；
 8. Cloudflare 限制、API 和安全要求以实施时的官方文档为准，不在本文档中固化易过期的价格或配额数字。
 

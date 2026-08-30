@@ -16,7 +16,9 @@
 
 - [目标站研究证据](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md)。
 - [落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)。
+- [全量模板源码与响应式复核](LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md)。
 - [落地页功能复刻与模板重建实施规范](LANDING_PAGE_REPLICATION_SPEC.md)。
+- [落地页模板 Web/移动端 UI 设计](LANDING_PAGE_TEMPLATE_UI_DESIGN.md)。
 - [UI/UX 设计文档](UI_UX_DESIGN.md)。
 - [现有项目技术设计](../TECHNICAL_SPEC.md)。
 - [现有广告归因架构](../AD_PLATFORM_ARCHITECTURE.md)。
@@ -349,7 +351,7 @@ marketing.audit.read
 #### `marketing_templates` / `marketing_template_versions`
 
 - 模板主表保存状态、分类、语言、行业、作者和当前版本。
-- 版本表保存页面 Schema、缩略图 key、授权摘要、审核结论和兼容编译器版本。
+- 版本表保存页面 Schema、`layout_profile`、移动/Web 缩略图 key、支持视口、授权摘要、审核结论和兼容编译器版本。
 - 模板发布与页面发布使用相同校验器，但模板额外要求授权和通用化检查。
 
 #### `marketing_template_categories`
@@ -512,7 +514,8 @@ pages/{workspaceId}/{pageId}/{versionId}/styles.css
 pages/{workspaceId}/{pageId}/{versionId}/runtime.js
 pages/{workspaceId}/{pageId}/{versionId}/manifest.json
 previews/{workspaceId}/{pageId}/{versionId}/...
-templates/{templateId}/{versionId}/thumbnail.webp
+templates/{templateId}/{versionId}/thumbnail-mobile.webp
+templates/{templateId}/{versionId}/thumbnail-desktop.webp
 exports/{workspaceId}/{exportId}/result.csv.enc
 ```
 
@@ -537,6 +540,9 @@ type MarketingPageDocument = {
   settings: {
     title: string
     description?: string
+    layoutProfile: 'mobile_column' | 'responsive_full'
+    mobileContentWidth?: number
+    desktopContentWidth?: number
     theme: PageTheme
     seo: SeoSettings
     attributionSourceId?: string
@@ -604,6 +610,7 @@ type MarketingComponentInstance<T extends MarketingComponentType = MarketingComp
 7. 无障碍阻断项。
 8. 自定义代码、下载、金融/收益等政策检查。
 9. 域名与资源绑定冲突。
+10. 360/390/768/1024/1440 视口、横向溢出、44px 触控目标、fixed/sticky 安全区和减少动效。
 
 校验返回稳定 code、严重级别、组件 ID、字段路径和修复建议。
 

@@ -6,7 +6,7 @@
 >
 > 适用范围：MeiGallery 独立建设的落地页、模板、表单、发布与分析能力
 >
-> 证据来源：[落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)
+> 证据来源：[落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)、[全量模板源码与响应式复核](LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md)
 
 ## 0. 文档目标
 
@@ -24,6 +24,7 @@
 - 产品范围与业务规则以 [产品需求文档](PRODUCT_REQUIREMENTS.md) 为准；
 - 数据、API、安全和发布机制以 [技术设计文档](TECHNICAL_DESIGN.md) 为准；
 - 后台布局和交互验收以 [UI/UX 设计文档](UI_UX_DESIGN.md) 为准；
+- 模板 Web/移动端的布局、预览和截图验收以[落地页模板 Web/移动端 UI 设计](LANDING_PAGE_TEMPLATE_UI_DESIGN.md)为准；
 - 目标站模板编号、预览 ID 和观察事实以[全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)为准。
 
 ## 1. “复制”的实施定义
@@ -70,7 +71,7 @@
 
 Figma 审计板：[CHUHAI7 落地页复刻审计板](https://www.figma.com/design/2qw07O3c16Ki1fhVBFkM9K?node-id=2-2)
 
-> 当前进度（2026-08-30）：审计板的总览、12 个流程卡、健康度、问题、复刻建议和证据限制已经完成，并按要求在同一行以 200px 间距排列。由于原始后台截图可能包含 Pixel ID、域名和页面配置，向 Figma 上传这些具体截图仍需用户明确授权；对应槽位当前标记为“原始截图待授权上传”，不得将当前状态误记为完整截图交付。
+> 当前进度（2026-08-30）：审计板的总览、12 个流程卡、健康度、问题、复刻建议和证据限制已经完成，并按要求在同一行以 200px 间距排列。用户已原则授权继续研究，但外部数据传输安全网关要求对“12 张可能包含 Pixel ID、域名和页面配置的后台截图 → Figma 文件 `2qw07O3c16Ki1fhVBFkM9K`”再次作知情、精确确认；本轮上传因此未执行，对应槽位仍标记为“原始截图待授权上传”。
 
 ### 步骤 1：落地页列表——基本健康
 
@@ -223,6 +224,16 @@ draft -> review -> publishing -> published -> unpublished -> archived
 - 预览不得读取管理 Cookie 或调用管理 API；
 - iframe 不使用 `allow-same-origin` 与任意脚本的高风险组合；
 - 预览必须显示当前草稿 revision 和编译错误状态。
+
+### 4.4 源码优先的响应式规则
+
+- 模板版本必须声明 `mobile_column` 或 `responsive_full`，不由缩略图宽度猜测。
+- `mobile_column` 在桌面保留居中内容栏，默认最大 500px；移动端收缩到可用宽度。
+- `responsive_full` 使用统一容器和网格 token，在 768px 附近完成主要重排。
+- 列表缩略图、安全预览和发布页使用三个不同制品；不得沿用目标站通过 `templatePreview=1` 覆盖真实布局的方式。
+- 发布前自动覆盖 360×740、390×844、768×1024、1024×768、1440×900，页面级禁止横向溢出。
+- 所有可见交互目标至少 44×44px，fixed/sticky 组件适配移动安全区并避免遮挡。
+- 所有模板默认支持减少动效和浏览器缩放，不复制公开预览的 `user-scalable=no`。
 
 ## 5. 编辑器复刻规范
 
@@ -410,7 +421,7 @@ field_id、type、label、help_text、placeholder、required、validation、opti
 - 不允许用相同品牌、人物、评价、收益数字或活动名替换少量文字后发布；
 - 模板截图由我方预览制品自动生成；
 - 模板默认数据必须明确标记为示例，不得表现为真实客户、真实评价或实时数据；
-- 每个模板至少有手机截图，支持桌面时再生成桌面截图；
+- 每个模板必须同时生成移动 390×844 和 Web 1440×900 截图；不支持桌面布局的模板也要生成“桌面背景 + 居中移动栏”真实截图；
 - 高风险行业模板默认不预置，必须经过单独产品与合规决策。
 
 ## 7. 模板数据合同
@@ -428,9 +439,15 @@ type LandingTemplateManifest = {
   locale: string
   industry: string
   categories: string[]
+  layoutProfile: 'mobile_column' | 'responsive_full'
+  mobileContentWidth?: number
+  desktopContentWidth?: number
   supportedDevices: Array<'mobile' | 'desktop'>
   componentSchemaVersion: number
-  previewScreenshotKey: string
+  previewScreenshotKeys: {
+    mobile: string
+    desktop: string
+  }
   previewArtifactKey: string
   source: {
     type: 'original' | 'licensed'
@@ -596,7 +613,7 @@ type LandingEvent = {
 template-manifest.json
 page-document.json
 thumbnail-mobile.webp
-thumbnail-desktop.webp（可选）
+thumbnail-desktop.webp
 license-evidence/
   assets.csv
   documents/
