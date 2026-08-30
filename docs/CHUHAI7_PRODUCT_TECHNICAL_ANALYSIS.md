@@ -37,6 +37,7 @@
 - [技术设计文档](./chuhai7/TECHNICAL_DESIGN.md)：Cloudflare 架构、数据模型、API、安全、发布和测试设计；
 - [UI/UX 设计文档](./chuhai7/UI_UX_DESIGN.md)：页面目录、编辑器、设计系统、响应式、无障碍和设计验收。
 - [落地页功能与全量模板复核](./chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md)：63 个模板逐一枚举、编辑器、Pixel、表单、统计、域名和 QA 证据。
+- [落地页功能复刻与模板重建实施规范](./chuhai7/LANDING_PAGE_REPLICATION_SPEC.md)：截图审计、功能等价边界、55 组件映射、12 类模板蓝图、数据合同和实施验收。
 
 若研究描述与实施文档不同，应以已批准的产品需求为产品依据、技术设计为实现契约、UI/UX 文档为界面验收基线；研究内容只用于解释来源和判断依据。
 

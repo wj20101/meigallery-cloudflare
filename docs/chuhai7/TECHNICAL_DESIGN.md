@@ -16,6 +16,7 @@
 
 - [目标站研究证据](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md)。
 - [落地页功能与全量模板复核](LANDING_PAGE_TEMPLATE_AUDIT.md)。
+- [落地页功能复刻与模板重建实施规范](LANDING_PAGE_REPLICATION_SPEC.md)。
 - [UI/UX 设计文档](UI_UX_DESIGN.md)。
 - [现有项目技术设计](../TECHNICAL_SPEC.md)。
 - [现有广告归因架构](../AD_PLATFORM_ARCHITECTURE.md)。
@@ -67,6 +68,7 @@
 | MKT-ADR-008 | 模板库列表使用静态截图，实时预览按需打开 | 降低 iframe 脚本、性能和供应链风险 |
 | MKT-ADR-009 | 自定义代码默认关闭并使用隔离域与 CSP | 降低存储型 XSS 和管理会话泄露风险 |
 | MKT-ADR-010 | 分流只支持透明业务和安全规则 | 合规边界可审计，不建设审核规避 |
+| MKT-ADR-011 | 63 个研究模板归并为 12 类蓝图和统一组件运行时 | 覆盖全部结构能力，避免 63 套页面与运行时分叉 |
 
 ## 3. 系统上下文
 

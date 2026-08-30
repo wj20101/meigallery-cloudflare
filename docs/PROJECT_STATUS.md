@@ -233,10 +233,11 @@
 
 - 已于 2026-08-30 完成目标站的首次只读证据归档，覆盖账号与会员、标准/快速分流、广告回传、落地页模板与编辑器、表单、Cloak、域名、员工、可观察 API、技术栈、推断数据模型、安全合规风险和 Cloudflare 自建映射。
 - 已完成落地页专项复核：精确枚举 63 个已发布模板及其公开预览 ID、10 个最新模板、32 个分类、55 个普通组件和 17 个成品组件；63 个预览均加载成功，并记录了每个模板的内容形态和风险。
+- 已完成落地页功能复刻实施规范：重新截图核验列表、模板库、编辑器、按钮/表单/成品下载属性、Pixel、公共域名、二维码、表单管理和访问统计；将 55 个目标组件映射为我方组件注册表，并将 63 个模板完整归并为 12 类原创重建蓝图。
 - 已确认至少“下载”“个人主页”两个模板分类按钮不改变活动状态或结果，63 个预览页 HTML 标题均为 `NEW`，复制链接与二维码对话框的公共域名集合也存在不一致。
 - 研究档案只作为产品与技术输入，不代表取得目标站后端源码、专有数据、IP/审核规则库、模板版权或广告平台权限；广告审核规避型 Cloak 明确列为不建设能力。
 - 已形成完整独立建设文档集：产品文档覆盖稳定需求 ID、角色权限、业务规则、状态机、指标与验收；技术文档覆盖 Cloudflare 架构、领域模型、API、队列、安全、发布与测试；设计文档覆盖页面 ID、顺序式编辑器、设计系统、响应式、无障碍与 QA。
-- 文档总索引见 `docs/chuhai7/README.md`，全量模板专项记录见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md`，原始研究记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
+- 文档总索引见 `docs/chuhai7/README.md`，全量模板专项记录见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md`，复刻实施规范见 `docs/chuhai7/LANDING_PAGE_REPLICATION_SPEC.md`，原始研究记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
 
 ## 通用广告归因
 
@@ -331,6 +332,7 @@ corepack pnpm verify:seo:production
 - `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`：CHUHAI7 产品、落地页、技术、专有数据与自建可行性研究档案。
 - `docs/chuhai7/README.md`：海外营销与落地页平台完整产品、技术和 UI/UX 文档集入口。
 - `docs/chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md`：落地页功能、63 个模板、55+17 组件和 QA 专项复核。
+- `docs/chuhai7/LANDING_PAGE_REPLICATION_SPEC.md`：落地页功能复刻、组件注册表、12 类模板蓝图和实施验收规范。
 - `docs/AD_PLATFORM_ARCHITECTURE.md`：归因架构。
 - `docs/DEPLOYMENT.md`：Cloudflare 资源和发布流程。
 - `docs/GIT_WORKFLOW.md`：分支、PR、tag 和 commit。
