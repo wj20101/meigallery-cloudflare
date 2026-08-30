@@ -226,3 +226,17 @@ Web 端 63/63 无页面级横向溢出；页面滚动高度最小 900px、最大
 - 公开页面未来是否变更。
 
 证据目录见 [`evidence/template-library-recheck-2026-08-30/README.md`](evidence/template-library-recheck-2026-08-30/README.md)。
+
+## 8. Figma 全量双端目录交付
+
+63 个主区模板已经全部整理为 Web/移动双端视觉目录，不以“最新模板”区的 10 个重复项补足数量：
+
+- Figma 文件：[CHUHAI7 落地页复刻审计与全部模板目录](https://www.figma.com/design/2qw07O3c16Ki1fhVBFkM9K?node-id=24-2)；
+- 全量目录 Section：`24:2`；
+- 63 项网格：`25:7`，7 列×9 行；
+- Web 快照 63 张，移动快照 63 张，共 126 张；
+- 缺失序号、缺失图片、错误缩放、错误字体和占位态均为 0；
+- 逐模板节点和截图 SHA-256 见[机器可读清单](./evidence/template-catalog-2026-08-30/manifest.json)；
+- 目录结构、验收结果和使用边界见[全部模板双端视觉目录](./LANDING_PAGE_TEMPLATE_VISUAL_CATALOG.md)。
+
+快照保存在 Figma 研究文件中，不进入 MeiGallery 仓库、模板包或生产资源；可观察布局规则可以作为独立设计输入，但源码、素材、品牌和文案仍不具有复制授权。

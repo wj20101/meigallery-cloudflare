@@ -237,10 +237,11 @@
 - 已形成独立的落地页模板 Web/移动端 UI 设计：定义 `mobile_column` / `responsive_full`、列表缩略图/安全预览/发布页三态、统一断点、44px 触控目标、安全区、减少动效和五视口发布门禁。
 - 已完成落地页功能复刻实施规范：重新截图核验列表、模板库、编辑器、按钮/表单/成品下载属性、Pixel、公共域名、二维码、表单管理和访问统计；将 55 个目标组件映射为我方组件注册表，并将 63 个模板完整归并为 12 类原创重建蓝图。
 - 已完成 `CHUHAI7 落地页复刻审计板` Figma 文件（Section `2:2`）：用户已对可能含 Pixel ID、域名和页面配置的 12 张后台截图上传至指定 Figma 文件作知情、精确确认；12/12 张截图已写入对应槽位，12 个待授权提示已移除，节点填充检查和最终整板截图目检均通过。总览和 12 个流程卡保持从左到右、200px 间距，逐卡包含健康度、问题、复刻建议和证据限制。
+- 已完成同一 Figma 文件的“全部模板”双端视觉目录（Section `24:2`）：严格按主区 63 个唯一模板建立 63 张卡片，逐项放入 1440×900 Web 与 390×844 移动快照，共 126 张；63/63 卡片、126/126 图片槽位、唯一图片哈希、`FILL` 缩放、`Noto Sans SC` 字体和占位清理均通过结构检查，整板及首项、移动溢出样例、末项已完成视觉目检。逐模板 Figma 节点、响应式字段和截图 SHA-256 已固化到 `docs/chuhai7/evidence/template-catalog-2026-08-30/manifest.json`。
 - 已确认至少“下载”“个人主页”两个模板分类按钮不改变活动状态或结果，63 个预览页 HTML 标题均为 `NEW`，复制链接与二维码对话框的公共域名集合也存在不一致。
 - 研究档案只作为产品与技术输入，不代表取得目标站后端源码、专有数据、IP/审核规则库、模板版权或广告平台权限；广告审核规避型 Cloak 明确列为不建设能力。
 - 已形成完整独立建设文档集：产品文档覆盖稳定需求 ID、角色权限、业务规则、状态机、指标与验收；技术文档覆盖 Cloudflare 架构、领域模型、API、队列、安全、发布与测试；设计文档覆盖页面 ID、顺序式编辑器、设计系统、响应式、无障碍与 QA。
-- 文档总索引见 `docs/chuhai7/README.md`，全量模板专项记录见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md`，源码与响应式矩阵见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md`，模板 UI 设计见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_UI_DESIGN.md`，复刻实施规范见 `docs/chuhai7/LANDING_PAGE_REPLICATION_SPEC.md`，原始研究记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
+- 文档总索引见 `docs/chuhai7/README.md`，全量模板专项记录见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_AUDIT.md`，源码与响应式矩阵见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md`，63×2 视觉目录见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_VISUAL_CATALOG.md`，模板 UI 设计见 `docs/chuhai7/LANDING_PAGE_TEMPLATE_UI_DESIGN.md`，复刻实施规范见 `docs/chuhai7/LANDING_PAGE_REPLICATION_SPEC.md`，原始研究记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
 
 ## 通用广告归因
 

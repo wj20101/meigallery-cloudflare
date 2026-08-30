@@ -26,6 +26,7 @@
 | [UI/UX 设计文档](./UI_UX_DESIGN.md) | 信息架构、页面规格、编辑器布局、设计系统、响应式、无障碍和设计验收 | 设计、产品、前端、测试 | `Draft v0.9` |
 | [落地页功能与全量模板复核](./LANDING_PAGE_TEMPLATE_AUDIT.md) | 63 个模板清单、55+17 组件、列表、Pixel、表单、统计、域名和 QA 复核 | 产品、设计、研发、测试、合规 | `Evidence Snapshot v1.1` |
 | [全量模板源码与响应式复核](./LANDING_PAGE_TEMPLATE_SOURCE_RESPONSIVE_AUDIT.md) | “全部模板”63/63 的源码摘要、Web/移动布局、断点、表单/媒体信号和逐项 QA 矩阵 | 设计、前端、测试、合规 | `Evidence Snapshot v1.1` |
+| [全部模板双端视觉目录](./LANDING_PAGE_TEMPLATE_VISUAL_CATALOG.md) | 63 个模板、126 张 Web/移动快照、Figma 节点、截图哈希和最终视觉 QA | 产品、设计、前端、测试、合规 | `Visual Evidence v1.0` |
 | [落地页模板 Web/移动端 UI 设计](./LANDING_PAGE_TEMPLATE_UI_DESIGN.md) | 两种布局配置、模板库/详情/预览、响应式组件、断点、无障碍和发布验收 | 设计、产品、前端、测试 | `Design Specification v1.0` |
 | [落地页功能复刻与模板重建实施规范](./LANDING_PAGE_REPLICATION_SPEC.md) | 截图审计、功能等价边界、55 组件映射、12 类模板蓝图、数据合同、开发顺序和验收 | 产品、设计、研发、测试、合规 | `Implementation Specification v1.0` |
 | [CHUHAI7 产品功能与技术全景分析](../CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md) | 只读观察、证据标签、竞品能力、技术线索和可行性研究 | 产品、架构、合规 | `Evidence Snapshot` |

@@ -1,0 +1,2500 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-30",
+  "sourceSite": "CHUHAI7",
+  "purpose": "只读研究证据与独立设计输入，不构成源码、素材、品牌、文案或模板版权授权",
+  "scope": {
+    "allTemplatesMainArea": 63,
+    "latestTemplatesDuplicateControl": 10,
+    "catalogCards": 63,
+    "webCaptures": 63,
+    "mobileCaptures": 63,
+    "totalCaptures": 126
+  },
+  "figma": {
+    "fileKey": "2qw07O3c16Ki1fhVBFkM9K",
+    "fileUrl": "https://www.figma.com/design/2qw07O3c16Ki1fhVBFkM9K",
+    "sectionNodeId": "24:2",
+    "wrapperNodeId": "24:3",
+    "headerNodeId": "25:2",
+    "gridNodeId": "25:7",
+    "grid": {
+      "columns": 7,
+      "rows": 9
+    }
+  },
+  "validation": {
+    "expectedTemplateSequences": "1-63",
+    "missingTemplateSequences": [],
+    "missingImageFills": [],
+    "wrongScaleModes": [],
+    "wrongFonts": [],
+    "placeholderCount": 0,
+    "uniqueFigmaImageHashes": 126,
+    "visualInspection": "通过"
+  },
+  "captureStorage": {
+    "committedToRepository": false,
+    "location": "Figma 文件内；本地临时原图不属于仓库交付物",
+    "namingPattern": "NNN-direct-{desktop|mobile}-template-{templateId}-preview-{previewId}.jpg"
+  },
+  "templates": [
+    {
+      "sequence": 1,
+      "templateId": 57,
+      "previewId": 3440,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "c618db5f558b",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:2",
+        "webSlotNodeId": "26:5",
+        "mobileSlotNodeId": "26:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "001-direct-desktop-template-57-preview-3440.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "d144decba9dfade19021ae707623a8873ebf6937a3f4dead681959dcda976b51"
+        },
+        "mobile": {
+          "filename": "001-direct-mobile-template-57-preview-3440.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "03a60882be162c3794058399825b5ecd0fcab1912e001d03d15594526d2f8c47"
+        }
+      }
+    },
+    {
+      "sequence": 2,
+      "templateId": 48,
+      "previewId": 2302,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "71faa3e0996b",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:7",
+        "webSlotNodeId": "26:10",
+        "mobileSlotNodeId": "26:11"
+      },
+      "captures": {
+        "web": {
+          "filename": "002-direct-desktop-template-48-preview-2302.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "669a27d39470bcff4b097f83da5afafb1d3b007c7d156baedc8f750f6506908f"
+        },
+        "mobile": {
+          "filename": "002-direct-mobile-template-48-preview-2302.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "02c7e4f5480d38d5abceadd5fcd369621c988795b2b018fa5884f7eec691a997"
+        }
+      }
+    },
+    {
+      "sequence": 3,
+      "templateId": 39,
+      "previewId": 1144,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片4",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "36c880e78a20",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:12",
+        "webSlotNodeId": "26:15",
+        "mobileSlotNodeId": "26:16"
+      },
+      "captures": {
+        "web": {
+          "filename": "003-direct-desktop-template-39-preview-1144.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "0a037b7a19661b86d9fbffc1847fc3febe056bb45c310470d14b954e75ef4d8a"
+        },
+        "mobile": {
+          "filename": "003-direct-mobile-template-39-preview-1144.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "72ccd4763f6dea8d84264ed4c86fd02cd9fa70d148d264315aaedf579089092d"
+        }
+      }
+    },
+    {
+      "sequence": 4,
+      "templateId": 20,
+      "previewId": 460,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片7、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "0cd195450c68",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:17",
+        "webSlotNodeId": "26:20",
+        "mobileSlotNodeId": "26:21"
+      },
+      "captures": {
+        "web": {
+          "filename": "004-direct-desktop-template-20-preview-460.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "2ceb944ab04c7543c9910610f36cc63f259f022f5f4363cee1fe6965b2956bb3"
+        },
+        "mobile": {
+          "filename": "004-direct-mobile-template-20-preview-460.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "44ce7624a16c03856bda1fe906aabb28562bc00c991ea0fdc031872fcfb75af2"
+        }
+      }
+    },
+    {
+      "sequence": 5,
+      "templateId": 87,
+      "previewId": 8336,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "900/560",
+      "observedSourceSignals": "按钮21、图片29、链接6",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "39da7ca464e4",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:22",
+        "webSlotNodeId": "26:25",
+        "mobileSlotNodeId": "26:26"
+      },
+      "captures": {
+        "web": {
+          "filename": "005-direct-desktop-template-87-preview-8336.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "6ba30ff54a885e9b064f484c3e9568303cdc0a75563e7aa742248ecb86444a8e"
+        },
+        "mobile": {
+          "filename": "005-direct-mobile-template-87-preview-8336.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "82578ac662a2814f599a2391fcb7a692e3fe60c20645ff5014ba431d262f6935"
+        }
+      }
+    },
+    {
+      "sequence": 6,
+      "templateId": 24,
+      "previewId": 557,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片16、链接5",
+      "mobileOverflow": "无",
+      "smallTargetCount": 3,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "c5513a74158c",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:27",
+        "webSlotNodeId": "26:30",
+        "mobileSlotNodeId": "26:31"
+      },
+      "captures": {
+        "web": {
+          "filename": "006-direct-desktop-template-24-preview-557.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "7dcaf7073c6888419caf8a1aa31bce39e02c87cd680b95bccf794ee265b930c5"
+        },
+        "mobile": {
+          "filename": "006-direct-mobile-template-24-preview-557.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "b87454f3bfc9d80547c410a675adab736d0b4793bd9b20713f217cec773e6dae"
+        }
+      }
+    },
+    {
+      "sequence": 7,
+      "templateId": 65,
+      "previewId": 6639,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "480",
+      "observedSourceSignals": "链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "b3c68cd9e9b2",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:32",
+        "webSlotNodeId": "26:35",
+        "mobileSlotNodeId": "26:36"
+      },
+      "captures": {
+        "web": {
+          "filename": "007-direct-desktop-template-65-preview-6639.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "d3c0268e7df3570c76a08e348ea8389c04d0152528752cf6d8c2a8c360e834fd"
+        },
+        "mobile": {
+          "filename": "007-direct-mobile-template-65-preview-6639.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "528c8ced2b50805719bbbbf674c98813b1ef8d752120a0252be09b71fe1eca68"
+        }
+      }
+    },
+    {
+      "sequence": 8,
+      "templateId": 10,
+      "previewId": 71,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "e963f8806c19",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:37",
+        "webSlotNodeId": "26:40",
+        "mobileSlotNodeId": "26:41"
+      },
+      "captures": {
+        "web": {
+          "filename": "008-direct-desktop-template-10-preview-71.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "cab047734ccc7d2115e1650da14fa7884d91f3119b34e96292421eff0936e0fb"
+        },
+        "mobile": {
+          "filename": "008-direct-mobile-template-10-preview-71.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "80a4c1afecbc6dee41b2d903db4a0439915eac9f50e39a7e0bba51aee7e541b3"
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "templateId": 89,
+      "previewId": 9476,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "按钮2、图片3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ebe01d0da4b1",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:42",
+        "webSlotNodeId": "26:45",
+        "mobileSlotNodeId": "26:46"
+      },
+      "captures": {
+        "web": {
+          "filename": "009-direct-desktop-template-89-preview-9476.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "89d5aad592a1e556a4315971412b3708ac4508b6f9494a2591294941a26fb82d"
+        },
+        "mobile": {
+          "filename": "009-direct-mobile-template-89-preview-9476.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "7601cb519a202050ff7584a9863195169e0e79d2b017ada48f9d25095caa8d07"
+        }
+      }
+    },
+    {
+      "sequence": 10,
+      "templateId": 64,
+      "previewId": 4838,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "768",
+      "observedSourceSignals": "表单1、输入5、按钮1、图片1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 4,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "3b96d1f59e92",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:47",
+        "webSlotNodeId": "26:50",
+        "mobileSlotNodeId": "26:51"
+      },
+      "captures": {
+        "web": {
+          "filename": "010-direct-desktop-template-64-preview-4838.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "29b9697638eaf51e8570ef120dcefde8c3e95eff8a12099a28028ee141af55bf"
+        },
+        "mobile": {
+          "filename": "010-direct-mobile-template-64-preview-4838.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "9734792b67b309c533d3e1954fbefbfc646b659ddd317b26ffc9f2a987462234"
+        }
+      }
+    },
+    {
+      "sequence": 11,
+      "templateId": 58,
+      "previewId": 3773,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "520/420",
+      "observedSourceSignals": "图片3、链接3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "6db4044ade23",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:52",
+        "webSlotNodeId": "26:55",
+        "mobileSlotNodeId": "26:56"
+      },
+      "captures": {
+        "web": {
+          "filename": "011-direct-desktop-template-58-preview-3773.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c8f943c4dbb2919dd8120c8f8a26fc8ca4439245f17942c79c3206025617af76"
+        },
+        "mobile": {
+          "filename": "011-direct-mobile-template-58-preview-3773.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "0c06bf039ecd1756c213e49e3ee502c96f62196546a711ed3588df66c156303e"
+        }
+      }
+    },
+    {
+      "sequence": 12,
+      "templateId": 84,
+      "previewId": 8315,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "视频1、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "f4d91ce24db8",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "26:57",
+        "webSlotNodeId": "26:60",
+        "mobileSlotNodeId": "26:61"
+      },
+      "captures": {
+        "web": {
+          "filename": "012-direct-desktop-template-84-preview-8315.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "928ed317b6fd6a3c00f0d348b875496e90421013da61053cb4dff8f51f211cf0"
+        },
+        "mobile": {
+          "filename": "012-direct-mobile-template-84-preview-8315.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "177738d7185f1e82580da1cdd764c8bc710de33d6dc3817d4309ccd3d81de191"
+        }
+      }
+    },
+    {
+      "sequence": 13,
+      "templateId": 72,
+      "previewId": 6787,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "761/760",
+      "observedSourceSignals": "链接11",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "c3b790cedb9c",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:2",
+        "webSlotNodeId": "27:5",
+        "mobileSlotNodeId": "27:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "013-direct-desktop-template-72-preview-6787.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "9b514eeff258f3c94674197179fd66c9c3952959c9cae8dbe5b0435a225deecc"
+        },
+        "mobile": {
+          "filename": "013-direct-mobile-template-72-preview-6787.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "a8d86f6f1aa8bd1604a24fc12e9dac3be80c14534597acb18d849b61faf67684"
+        }
+      }
+    },
+    {
+      "sequence": 14,
+      "templateId": 90,
+      "previewId": 10204,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "680/560/380",
+      "observedSourceSignals": "按钮5、图片2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "3fab9748ebc6",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:7",
+        "webSlotNodeId": "27:10",
+        "mobileSlotNodeId": "27:11"
+      },
+      "captures": {
+        "web": {
+          "filename": "014-direct-desktop-template-90-preview-10204.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "4b0b6e2f072bfe38228f5864ae9fdc06ab950c8c0c5855b55b18b51063ae26c8"
+        },
+        "mobile": {
+          "filename": "014-direct-mobile-template-90-preview-10204.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "ebc6b1e5555b378ddbccb696dbb77d9efbb29b15afd781867fc63a2f63bc626f"
+        }
+      }
+    },
+    {
+      "sequence": 15,
+      "templateId": 91,
+      "previewId": 10222,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "900/620",
+      "observedSourceSignals": "链接11",
+      "mobileOverflow": "无",
+      "smallTargetCount": 8,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "d20e9dfad190",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:12",
+        "webSlotNodeId": "27:15",
+        "mobileSlotNodeId": "27:16"
+      },
+      "captures": {
+        "web": {
+          "filename": "015-direct-desktop-template-91-preview-10222.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "8020b33e81c707461eb2b8aa5fa90e6caabd61701e7cd859eb2149789b56192d"
+        },
+        "mobile": {
+          "filename": "015-direct-mobile-template-91-preview-10222.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "0144af4b8b8a3ec41097f26b7828945e27e4f0fe6bc556d307b53d4d0421a5a0"
+        }
+      }
+    },
+    {
+      "sequence": 16,
+      "templateId": 79,
+      "previewId": 7204,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "1d5b4e24a395",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:17",
+        "webSlotNodeId": "27:20",
+        "mobileSlotNodeId": "27:21"
+      },
+      "captures": {
+        "web": {
+          "filename": "016-direct-desktop-template-79-preview-7204.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "8fd265ed7e0fe542827269d02ae5128a2693645ac8fd5777411162e408e05e74"
+        },
+        "mobile": {
+          "filename": "016-direct-mobile-template-79-preview-7204.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "88a8b887c95ecaa3ae510fbf1db91d44db25e9e7972e5659bc9245a83b839060"
+        }
+      }
+    },
+    {
+      "sequence": 17,
+      "templateId": 56,
+      "previewId": 3424,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片5、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "6814693a5d23",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:22",
+        "webSlotNodeId": "27:25",
+        "mobileSlotNodeId": "27:26"
+      },
+      "captures": {
+        "web": {
+          "filename": "017-direct-desktop-template-56-preview-3424.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "d7aa5f708a4c86f3c867ddaf6186fccaa5c4cb6c3e5c24d9e4829af682786d67"
+        },
+        "mobile": {
+          "filename": "017-direct-mobile-template-56-preview-3424.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "5cb12a232ba6c6e133bbc83825e4bca71dec7ffb13bcf643024f606d0c6e6add"
+        }
+      }
+    },
+    {
+      "sequence": 18,
+      "templateId": 33,
+      "previewId": 967,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮2、图片3、链接4",
+      "mobileOverflow": "396>390",
+      "smallTargetCount": 4,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "1a2b4e14d5c8",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:27",
+        "webSlotNodeId": "27:30",
+        "mobileSlotNodeId": "27:31"
+      },
+      "captures": {
+        "web": {
+          "filename": "018-direct-desktop-template-33-preview-967.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "f921b2e5ca412be5cd86457a7aa06b846551611da2e1b1e0e1723b5749af5178"
+        },
+        "mobile": {
+          "filename": "018-direct-mobile-template-33-preview-967.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "c6936454d35a22c5b228a9db52689eb3e7fd8aaabcd0adb3f90bbbeab79cc79c"
+        }
+      }
+    },
+    {
+      "sequence": 19,
+      "templateId": 31,
+      "previewId": 966,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接4",
+      "mobileOverflow": "395>390",
+      "smallTargetCount": 2,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "88aa7e4ebde6",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:32",
+        "webSlotNodeId": "27:35",
+        "mobileSlotNodeId": "27:36"
+      },
+      "captures": {
+        "web": {
+          "filename": "019-direct-desktop-template-31-preview-966.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "898a3a6fe9e35408f537c9272c410f892555e4eb8569c32064581b0f5992d441"
+        },
+        "mobile": {
+          "filename": "019-direct-mobile-template-31-preview-966.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "eb5ea75c1bcb597cc5aff83f76863597474a322b34018de5c4d0b22f9c8ccb4c"
+        }
+      }
+    },
+    {
+      "sequence": 20,
+      "templateId": 17,
+      "previewId": 375,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片20、链接6",
+      "mobileOverflow": "无",
+      "smallTargetCount": 3,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "80cf401eec12",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:37",
+        "webSlotNodeId": "27:40",
+        "mobileSlotNodeId": "27:41"
+      },
+      "captures": {
+        "web": {
+          "filename": "020-direct-desktop-template-17-preview-375.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "fa1fda6f264f2d70aa1ac551ea0e1ea5ac76ede4a736fdd42e6ca75a8f5567f2"
+        },
+        "mobile": {
+          "filename": "020-direct-mobile-template-17-preview-375.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "853f01c7d754bc4bb21dd96dfa83bef721e9255f303794f979f5a791529b0279"
+        }
+      }
+    },
+    {
+      "sequence": 21,
+      "templateId": 82,
+      "previewId": 8268,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "850/520",
+      "observedSourceSignals": "表单1、输入5、按钮1、链接8",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 1,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "3fc6e0228d0f",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:42",
+        "webSlotNodeId": "27:45",
+        "mobileSlotNodeId": "27:46"
+      },
+      "captures": {
+        "web": {
+          "filename": "021-direct-desktop-template-82-preview-8268.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "2b79367f4ed89ab62b1f1e9ad0e9c0257c988490a90df715b74eaee4935f53ac"
+        },
+        "mobile": {
+          "filename": "021-direct-mobile-template-82-preview-8268.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "fc5ef4f731f5ca46f91918744c54adab23738504917175e79bfcdccb1c60367e"
+        }
+      }
+    },
+    {
+      "sequence": 22,
+      "templateId": 70,
+      "previewId": 5797,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "840b9f20fd37",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:47",
+        "webSlotNodeId": "27:50",
+        "mobileSlotNodeId": "27:51"
+      },
+      "captures": {
+        "web": {
+          "filename": "022-direct-desktop-template-70-preview-5797.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "4c304585b13706e2b6feca6ae223448414e2edc6dcb235d3e5bb7ebe9d8ff66f"
+        },
+        "mobile": {
+          "filename": "022-direct-mobile-template-70-preview-5797.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "ef124f466aebf13beeddc9419e691df48ea333dfa70061c57c975be029e2bea0"
+        }
+      }
+    },
+    {
+      "sequence": 23,
+      "templateId": 83,
+      "previewId": 8269,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ef463613d960",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:52",
+        "webSlotNodeId": "27:55",
+        "mobileSlotNodeId": "27:56"
+      },
+      "captures": {
+        "web": {
+          "filename": "023-direct-desktop-template-83-preview-8269.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "087498cabac6845b1647d64622b5499036936779ee82f3e2a8d6ec69788a4a15"
+        },
+        "mobile": {
+          "filename": "023-direct-mobile-template-83-preview-8269.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "cdf738888cdaebd0a9003b496f64344ece7e3309365148e6dc9176f8d327e9c2"
+        }
+      }
+    },
+    {
+      "sequence": 24,
+      "templateId": 85,
+      "previewId": 8320,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "430",
+      "observedSourceSignals": "输入1、按钮1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "a124174e6afa",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "27:57",
+        "webSlotNodeId": "27:60",
+        "mobileSlotNodeId": "27:61"
+      },
+      "captures": {
+        "web": {
+          "filename": "024-direct-desktop-template-85-preview-8320.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "9502dc54a9a33ca412e6fbc0e48af0d96c93884a2c9875240d049b9279699058"
+        },
+        "mobile": {
+          "filename": "024-direct-mobile-template-85-preview-8320.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "25f88777bbc3c691bf79532b3d0a3f66182720198b7641a2ead129ff058fbcae"
+        }
+      }
+    },
+    {
+      "sequence": 25,
+      "templateId": 88,
+      "previewId": 9017,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "601/600/360",
+      "observedSourceSignals": "链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "e471b86bf462",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:2",
+        "webSlotNodeId": "28:5",
+        "mobileSlotNodeId": "28:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "025-direct-desktop-template-88-preview-9017.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "f7fbd7098d1eac81f9a8c792ea52d490da4edfcca1201a1d40717a0616b58855"
+        },
+        "mobile": {
+          "filename": "025-direct-mobile-template-88-preview-9017.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "f37a8a2eb54d99bb326f71088ee592f83218438ef7abd25279c87aff79967a69"
+        }
+      }
+    },
+    {
+      "sequence": 26,
+      "templateId": 52,
+      "previewId": 2350,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "769/420",
+      "observedSourceSignals": "图片4、链接3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 3,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "9b27e9569397",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:7",
+        "webSlotNodeId": "28:10",
+        "mobileSlotNodeId": "28:11"
+      },
+      "captures": {
+        "web": {
+          "filename": "026-direct-desktop-template-52-preview-2350.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c3239df0c47d9c57d01f10548d5e67358c32f0b13c033086e18c307454d1dedb"
+        },
+        "mobile": {
+          "filename": "026-direct-mobile-template-52-preview-2350.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "556a8dc5f396b57b238c870731ab012ec81af5897ba87a7f4f1e810c786fe985"
+        }
+      }
+    },
+    {
+      "sequence": 27,
+      "templateId": 25,
+      "previewId": 688,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "768",
+      "observedSourceSignals": "按钮3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "4fbb591a6fd8",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:12",
+        "webSlotNodeId": "28:15",
+        "mobileSlotNodeId": "28:16"
+      },
+      "captures": {
+        "web": {
+          "filename": "027-direct-desktop-template-25-preview-688.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "126433cbe88c54759825b8d4050ff0e943a6aac5329ae98bd2bb3451f51c5137"
+        },
+        "mobile": {
+          "filename": "027-direct-mobile-template-25-preview-688.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "0cae187ba0920adc7d148e89197b35c9eafc7fbb9257bad6424eb75b70305d08"
+        }
+      }
+    },
+    {
+      "sequence": 28,
+      "templateId": 46,
+      "previewId": 1684,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "769/420",
+      "observedSourceSignals": "按钮2、图片11、链接4",
+      "mobileOverflow": "无",
+      "smallTargetCount": 4,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "7840a7daa3c4",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:17",
+        "webSlotNodeId": "28:20",
+        "mobileSlotNodeId": "28:21"
+      },
+      "captures": {
+        "web": {
+          "filename": "028-direct-desktop-template-46-preview-1684.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "227666652bd07c7b49ea45a32850b4d499e5712aab31422f30893565cf861b72"
+        },
+        "mobile": {
+          "filename": "028-direct-mobile-template-46-preview-1684.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "54c6b0752d7cbcf580192098344fa6a297d0f437ff24c4da5c3143aac570bb87"
+        }
+      }
+    },
+    {
+      "sequence": 29,
+      "templateId": 60,
+      "previewId": 4036,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片16",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "49a496c59db7",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:22",
+        "webSlotNodeId": "28:25",
+        "mobileSlotNodeId": "28:26"
+      },
+      "captures": {
+        "web": {
+          "filename": "029-direct-desktop-template-60-preview-4036.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c875963a6cfe6ea0bc0a50586ba2fb2c68846a2f7522544148534bb2bb26af43"
+        },
+        "mobile": {
+          "filename": "029-direct-mobile-template-60-preview-4036.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "7d27c1673fdfabe06ae1f420696bdf1ca2ac9aed31eeec12aa9a0185914972b5"
+        }
+      }
+    },
+    {
+      "sequence": 30,
+      "templateId": 62,
+      "previewId": 4040,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片3、链接1",
+      "mobileOverflow": "395>390",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "00e4a5265a58",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:27",
+        "webSlotNodeId": "28:30",
+        "mobileSlotNodeId": "28:31"
+      },
+      "captures": {
+        "web": {
+          "filename": "030-direct-desktop-template-62-preview-4040.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "948b629448ad2ded051a6870f6a2600aef960066697945398e8d34dabe776fd6"
+        },
+        "mobile": {
+          "filename": "030-direct-mobile-template-62-preview-4040.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "af03b7683bad032be0344ca4849f905f45bbddccb1597dce8b70a1ed290a521f"
+        }
+      }
+    },
+    {
+      "sequence": 31,
+      "templateId": 78,
+      "previewId": 7167,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "按钮2、图片3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "b96fc5223afe",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:32",
+        "webSlotNodeId": "28:35",
+        "mobileSlotNodeId": "28:36"
+      },
+      "captures": {
+        "web": {
+          "filename": "031-direct-desktop-template-78-preview-7167.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "743d58310d4ec1d40e4cecc300b04690acf7763953879a949eae80d72182cead"
+        },
+        "mobile": {
+          "filename": "031-direct-mobile-template-78-preview-7167.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "7aa7a9d7faaf8e329cce08073ab8694e1b0a3aa224af5a18630bbdca4fc50c2b"
+        }
+      }
+    },
+    {
+      "sequence": 32,
+      "templateId": 36,
+      "previewId": 1009,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "062bd41a5a63",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:37",
+        "webSlotNodeId": "28:40",
+        "mobileSlotNodeId": "28:41"
+      },
+      "captures": {
+        "web": {
+          "filename": "032-direct-desktop-template-36-preview-1009.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "7618cc08725d9a4e791af8e94035978fb278b059867f580b066803172c506b3b"
+        },
+        "mobile": {
+          "filename": "032-direct-mobile-template-36-preview-1009.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "7a60380d9882761eee1a6b2ddbf44788ad0f00842b30ee5495f13687e3ecc941"
+        }
+      }
+    },
+    {
+      "sequence": 33,
+      "templateId": 34,
+      "previewId": 989,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769/480/420",
+      "observedSourceSignals": "输入6、图片3、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "8396e8de4d09",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:42",
+        "webSlotNodeId": "28:45",
+        "mobileSlotNodeId": "28:46"
+      },
+      "captures": {
+        "web": {
+          "filename": "033-direct-desktop-template-34-preview-989.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c7e820e778e4116a7b5a3013fde1d653e121b06449e7116468b860bb8133dbb4"
+        },
+        "mobile": {
+          "filename": "033-direct-mobile-template-34-preview-989.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "cb427168ca7f20d22e379901843a8c06f5d5686a2a625f66039b7cddb6a199c1"
+        }
+      }
+    },
+    {
+      "sequence": 34,
+      "templateId": 86,
+      "previewId": 8335,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片42、链接7",
+      "mobileOverflow": "无",
+      "smallTargetCount": 6,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "92effca59158",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:47",
+        "webSlotNodeId": "28:50",
+        "mobileSlotNodeId": "28:51"
+      },
+      "captures": {
+        "web": {
+          "filename": "034-direct-desktop-template-86-preview-8335.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "51ee4b3948759896ae22f11a320fa361486b78298b17b4bdab059e87d41ac17c"
+        },
+        "mobile": {
+          "filename": "034-direct-mobile-template-86-preview-8335.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "cc25fa68a5fe25425fa27a5cd5f4674d2cdb233d5cdf5048e5c18dadc316457e"
+        }
+      }
+    },
+    {
+      "sequence": 35,
+      "templateId": 13,
+      "previewId": 74,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮1、图片1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "29bc0acad7a8",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:52",
+        "webSlotNodeId": "28:55",
+        "mobileSlotNodeId": "28:56"
+      },
+      "captures": {
+        "web": {
+          "filename": "035-direct-desktop-template-13-preview-74.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "ad64331bdec1860fb242f6ffe0e0b7d2150631f90ef8a471d6e9dd6d638200c7"
+        },
+        "mobile": {
+          "filename": "035-direct-mobile-template-13-preview-74.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "2e879fcb2e4be00aec96a07aaf2eafc78bf73cfb772c9c75e28854ffe21cc8ef"
+        }
+      }
+    },
+    {
+      "sequence": 36,
+      "templateId": 44,
+      "previewId": 1591,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接4",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "a02d7898646c",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "28:57",
+        "webSlotNodeId": "28:60",
+        "mobileSlotNodeId": "28:61"
+      },
+      "captures": {
+        "web": {
+          "filename": "036-direct-desktop-template-44-preview-1591.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "ac4d8ad823af76f83fef6dc024ed84aec76464cf2fb001796fff2bbc217de444"
+        },
+        "mobile": {
+          "filename": "036-direct-mobile-template-44-preview-1591.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "b8acf0cd9dce2306174ed3780665f4062be54ab0fc97c7fd4c50bd4d048630d9"
+        }
+      }
+    },
+    {
+      "sequence": 37,
+      "templateId": 51,
+      "previewId": 2352,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769/768",
+      "observedSourceSignals": "表单1、输入3、按钮12、图片2、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 13,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "7d03894e301f",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:2",
+        "webSlotNodeId": "29:5",
+        "mobileSlotNodeId": "29:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "037-direct-desktop-template-51-preview-2352.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "2243e27a56b94662f626dae40c31d3b76655299072ed299725f336b7e7c0d832"
+        },
+        "mobile": {
+          "filename": "037-direct-mobile-template-51-preview-2352.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "df2c2bdcd2e45860e2898188ea8e42b92d2dd19e9c2f3e4c85dcfabacfdbb5cd"
+        }
+      }
+    },
+    {
+      "sequence": 38,
+      "templateId": 55,
+      "previewId": 3333,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ce55a744c771",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:7",
+        "webSlotNodeId": "29:10",
+        "mobileSlotNodeId": "29:11"
+      },
+      "captures": {
+        "web": {
+          "filename": "038-direct-desktop-template-55-preview-3333.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "23ba48ca8ca9123509cbc5626de14a6ca3faf8e8bf3349a3b2ff94df98855825"
+        },
+        "mobile": {
+          "filename": "038-direct-mobile-template-55-preview-3333.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "823475ab6f5a18478e22317565b214db47b85bc21b4b28a553c39f564fc38b8f"
+        }
+      }
+    },
+    {
+      "sequence": 39,
+      "templateId": 19,
+      "previewId": 423,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "按钮1、图片3、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "e730a7ac991f",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:12",
+        "webSlotNodeId": "29:15",
+        "mobileSlotNodeId": "29:16"
+      },
+      "captures": {
+        "web": {
+          "filename": "039-direct-desktop-template-19-preview-423.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "e3d3f95adb0691e869237dc11d66f3075025b8c0edfaa467d47e1238489d29b9"
+        },
+        "mobile": {
+          "filename": "039-direct-mobile-template-19-preview-423.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "f1eac1a425b1270b2e59e67dc49e74ce19aec58718227c97977223d88374ff6a"
+        }
+      }
+    },
+    {
+      "sequence": 40,
+      "templateId": 53,
+      "previewId": 2988,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "图片10、链接3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 3,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ba93071bb815",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:17",
+        "webSlotNodeId": "29:20",
+        "mobileSlotNodeId": "29:21"
+      },
+      "captures": {
+        "web": {
+          "filename": "040-direct-desktop-template-53-preview-2988.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c6ba1a2f7f65a6935b9ae25eb9226dcafc29d8c3be878e85fa2029524d2e3bff"
+        },
+        "mobile": {
+          "filename": "040-direct-mobile-template-53-preview-2988.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "0b5397079c4ee78b13a751fb89107cee0b2c43b4ebc4e58001e12b943749db58"
+        }
+      }
+    },
+    {
+      "sequence": 41,
+      "templateId": 71,
+      "previewId": 6588,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮3、链接4",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "383e02df6751",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:22",
+        "webSlotNodeId": "29:25",
+        "mobileSlotNodeId": "29:26"
+      },
+      "captures": {
+        "web": {
+          "filename": "041-direct-desktop-template-71-preview-6588.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "a654fa4405ad1c9d9620229588000eabeff15b77d837a28c1b6613a332dbdeb0"
+        },
+        "mobile": {
+          "filename": "041-direct-mobile-template-71-preview-6588.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "e15a9ed4b038e913e0a970a47e5d0aa3e32c946b9dc4dd5d349e90b729a365bc"
+        }
+      }
+    },
+    {
+      "sequence": 42,
+      "templateId": 29,
+      "previewId": 965,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "图片14、链接3",
+      "mobileOverflow": "395>390",
+      "smallTargetCount": 3,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "50bd0c5e52c4",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:27",
+        "webSlotNodeId": "29:30",
+        "mobileSlotNodeId": "29:31"
+      },
+      "captures": {
+        "web": {
+          "filename": "042-direct-desktop-template-29-preview-965.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "4e1c393fa374e4cbf676b5f9b4703f705c1a5cdcb7820abbe130bfca97f39607"
+        },
+        "mobile": {
+          "filename": "042-direct-mobile-template-29-preview-965.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "bbc4b3c93bc5eda580cc6e064f63982713d03ca0679b76978e937a8f60f88f94"
+        }
+      }
+    },
+    {
+      "sequence": 43,
+      "templateId": 81,
+      "previewId": 8267,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮6、链接3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 1,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "9ead55bbe443",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:32",
+        "webSlotNodeId": "29:35",
+        "mobileSlotNodeId": "29:36"
+      },
+      "captures": {
+        "web": {
+          "filename": "043-direct-desktop-template-81-preview-8267.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c7250abee77d6bb9c591c8841c72e2073252c30cc26cb1364e5c9affd4650dab"
+        },
+        "mobile": {
+          "filename": "043-direct-mobile-template-81-preview-8267.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "d5f44207898743f4cf76af10adf08072e1ab58b540862b27a480926209ef59a8"
+        }
+      }
+    },
+    {
+      "sequence": 44,
+      "templateId": 41,
+      "previewId": 1239,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "图片11、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "a88aa945669c",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:37",
+        "webSlotNodeId": "29:40",
+        "mobileSlotNodeId": "29:41"
+      },
+      "captures": {
+        "web": {
+          "filename": "044-direct-desktop-template-41-preview-1239.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "c81f8621d46f42a5596075b71a90566f24038959826771ad2d09b3ee6061c709"
+        },
+        "mobile": {
+          "filename": "044-direct-mobile-template-41-preview-1239.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "149bb096364a3ed05c6c0e3fa530993e638cefb8a094263f7c71cdd624804c97"
+        }
+      }
+    },
+    {
+      "sequence": 45,
+      "templateId": 43,
+      "previewId": 1585,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "输入4、按钮6、图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "567033ebd2c4",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:42",
+        "webSlotNodeId": "29:45",
+        "mobileSlotNodeId": "29:46"
+      },
+      "captures": {
+        "web": {
+          "filename": "045-direct-desktop-template-43-preview-1585.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "e98a84508a336f248a4925e593b1e5b89048434c80ee34110328e7090d2207de"
+        },
+        "mobile": {
+          "filename": "045-direct-mobile-template-43-preview-1585.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "c8438252ac9018cc8c868d07ef6b5085e524303c23a49cbfb7225aa6e0acc8c9"
+        }
+      }
+    },
+    {
+      "sequence": 46,
+      "templateId": 73,
+      "previewId": 6814,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮2、图片23、链接28",
+      "mobileOverflow": "无",
+      "smallTargetCount": 6,
+      "fixedCount": 2,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "82dc468890bf",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:47",
+        "webSlotNodeId": "29:50",
+        "mobileSlotNodeId": "29:51"
+      },
+      "captures": {
+        "web": {
+          "filename": "046-direct-desktop-template-73-preview-6814.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "4232d3f8b145576bc093fd4123729ded11f7e60c57fadff6d87a2be395c3e2e1"
+        },
+        "mobile": {
+          "filename": "046-direct-mobile-template-73-preview-6814.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "ec8c3bfd33475b54c9499fd874478c70e3b1a72c7f9f10a4cf34d33298e41271"
+        }
+      }
+    },
+    {
+      "sequence": 47,
+      "templateId": 21,
+      "previewId": 461,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "按钮1、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "87d664ef30e9",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:52",
+        "webSlotNodeId": "29:55",
+        "mobileSlotNodeId": "29:56"
+      },
+      "captures": {
+        "web": {
+          "filename": "047-direct-desktop-template-21-preview-461.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "27855f11922e6091fab723fb4b91d601914bc13482a31b51c793909fca0f9d62"
+        },
+        "mobile": {
+          "filename": "047-direct-mobile-template-21-preview-461.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "e86acda070f43d4974f1594b896002bc84f24c1f9f7e9b880c7b80e7e5569553"
+        }
+      }
+    },
+    {
+      "sequence": 48,
+      "templateId": 11,
+      "previewId": 72,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片8、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "fb55ff6eaa8a",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "29:57",
+        "webSlotNodeId": "29:60",
+        "mobileSlotNodeId": "29:61"
+      },
+      "captures": {
+        "web": {
+          "filename": "048-direct-desktop-template-11-preview-72.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "9c9919565bb141abd54732e44ff43e7c07ba516478313584a2d4beb9b024529b"
+        },
+        "mobile": {
+          "filename": "048-direct-mobile-template-11-preview-72.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "2b3443ef5deadc954eca609ad08c747bccd56e86fd6492e90bf456a9273a9cf4"
+        }
+      }
+    },
+    {
+      "sequence": 49,
+      "templateId": 18,
+      "previewId": 420,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769",
+      "observedSourceSignals": "图片5、链接2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 2,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "1ddab9c3c7fa",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:2",
+        "webSlotNodeId": "30:5",
+        "mobileSlotNodeId": "30:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "049-direct-desktop-template-18-preview-420.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "a259010f60d7d1a383fa896e8665a13d57f75a7f15450c9160a9821c7e13988f"
+        },
+        "mobile": {
+          "filename": "049-direct-mobile-template-18-preview-420.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "cbd117d0531756cf6e434799843f5e919ae0a45e141fcefea26571f13cd6a6da"
+        }
+      }
+    },
+    {
+      "sequence": 50,
+      "templateId": 61,
+      "previewId": 4042,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "0eeffc503959",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:7",
+        "webSlotNodeId": "30:10",
+        "mobileSlotNodeId": "30:11"
+      },
+      "captures": {
+        "web": {
+          "filename": "050-direct-desktop-template-61-preview-4042.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "246a122430a630e9135413f05c97298d147ba308c15d741361458eb435a8aceb"
+        },
+        "mobile": {
+          "filename": "050-direct-mobile-template-61-preview-4042.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "3a1393b12a29338d714889d2b6409961dd8106d190ad7cc3763ef119dce87da8"
+        }
+      }
+    },
+    {
+      "sequence": 51,
+      "templateId": 67,
+      "previewId": 6638,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "420",
+      "observedSourceSignals": "按钮1、图片2、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "227f292a12bb",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:12",
+        "webSlotNodeId": "30:15",
+        "mobileSlotNodeId": "30:16"
+      },
+      "captures": {
+        "web": {
+          "filename": "051-direct-desktop-template-67-preview-6638.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "97cdb665764b16a477634a53993a692ca5ebdd7f33ba2547f8abc4957b11872d"
+        },
+        "mobile": {
+          "filename": "051-direct-mobile-template-67-preview-6638.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "1a59a8972adb34dca4c9580845d53bcbcb32502ead3d313720c8f3bad8809c9f"
+        }
+      }
+    },
+    {
+      "sequence": 52,
+      "templateId": 69,
+      "previewId": 6637,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "860/480",
+      "observedSourceSignals": "链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "529666f9c32e",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:17",
+        "webSlotNodeId": "30:20",
+        "mobileSlotNodeId": "30:21"
+      },
+      "captures": {
+        "web": {
+          "filename": "052-direct-desktop-template-69-preview-6637.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "9772dcbd1655c1bfa0ee287ccd21554fe174cfb1bd5a83e7ebf3d1175c71cdde"
+        },
+        "mobile": {
+          "filename": "052-direct-mobile-template-69-preview-6637.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "804db4fac1386bdcaf3eb2648b809af60724842bb24a5162fd135e972bab3817"
+        }
+      }
+    },
+    {
+      "sequence": 53,
+      "templateId": 68,
+      "previewId": 6634,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "860/480",
+      "observedSourceSignals": "输入1、按钮10、图片1、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 6,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ba68ae0f443b",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:22",
+        "webSlotNodeId": "30:25",
+        "mobileSlotNodeId": "30:26"
+      },
+      "captures": {
+        "web": {
+          "filename": "053-direct-desktop-template-68-preview-6634.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "0d4c01aef61a2849f2c52c99b2844cd987c519db2184007ad1eee9b294984e0d"
+        },
+        "mobile": {
+          "filename": "053-direct-mobile-template-68-preview-6634.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "0cecd7b7841bab6ebaf67b02cc7c0104d0c1272348a7d44e56ca328a191f3826"
+        }
+      }
+    },
+    {
+      "sequence": 54,
+      "templateId": 76,
+      "previewId": 6936,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "769/768/420",
+      "observedSourceSignals": "表单1、输入1、按钮1、图片3、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "a765cfc5b93f",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:27",
+        "webSlotNodeId": "30:30",
+        "mobileSlotNodeId": "30:31"
+      },
+      "captures": {
+        "web": {
+          "filename": "054-direct-desktop-template-76-preview-6936.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "862801c88d06af3fb39133d422dbcf02756c6547a3359feeb04bcd2bf17d166a"
+        },
+        "mobile": {
+          "filename": "054-direct-mobile-template-76-preview-6936.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "f1d45964077fcffb0f723007ef3a2e7a3333d3ee3e1f14ce04fd76556cdb362e"
+        }
+      }
+    },
+    {
+      "sequence": 55,
+      "templateId": 38,
+      "previewId": 1014,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "768",
+      "observedSourceSignals": "按钮3",
+      "mobileOverflow": "无",
+      "smallTargetCount": 0,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "0949b35bb100",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:32",
+        "webSlotNodeId": "30:35",
+        "mobileSlotNodeId": "30:36"
+      },
+      "captures": {
+        "web": {
+          "filename": "055-direct-desktop-template-38-preview-1014.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "f9ff113b5862a533b11eecdbc9dfc3b9b7064b0bea045f1c61390d9cfa5c8784"
+        },
+        "mobile": {
+          "filename": "055-direct-mobile-template-38-preview-1014.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "39ba068b3111cf1e2cbffe91d159a2490b010ad138d4c58bdd99eabb417c1661"
+        }
+      }
+    },
+    {
+      "sequence": 56,
+      "templateId": 66,
+      "previewId": 6640,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "860/480",
+      "observedSourceSignals": "按钮2、图片5",
+      "mobileOverflow": "无",
+      "smallTargetCount": 2,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "3d9f71ce7340",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:37",
+        "webSlotNodeId": "30:40",
+        "mobileSlotNodeId": "30:41"
+      },
+      "captures": {
+        "web": {
+          "filename": "056-direct-desktop-template-66-preview-6640.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "8e37204e1e7a33ce50780fb11f52a2137b5a1c1afedb5df36383b6762fd39a9f"
+        },
+        "mobile": {
+          "filename": "056-direct-mobile-template-66-preview-6640.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "12ffbbe27801eeb974939dbb5ec7c5103360fb5dbbf13c7f3dc5c1e04f36acd1"
+        }
+      }
+    },
+    {
+      "sequence": 57,
+      "templateId": 16,
+      "previewId": 77,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "输入1、按钮3、图片2",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "4ebe3b84566e",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:42",
+        "webSlotNodeId": "30:45",
+        "mobileSlotNodeId": "30:46"
+      },
+      "captures": {
+        "web": {
+          "filename": "057-direct-desktop-template-16-preview-77.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "1e7ccae42e97ecd7fca2b071f4de574e358cecb725098b7083d6db07b8a9b607"
+        },
+        "mobile": {
+          "filename": "057-direct-mobile-template-16-preview-77.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "5098abe29a9ee60d90c8460f054dff5cd8356271cc2b5c330bcac43d542f8611"
+        }
+      }
+    },
+    {
+      "sequence": 58,
+      "templateId": 54,
+      "previewId": 3123,
+      "observedLayoutProfile": "responsive_full",
+      "observedLayoutLabel": "全宽响应式",
+      "observedBreakpoints": "769/480/420",
+      "observedSourceSignals": "按钮4、图片6、链接5",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": true,
+      "sourceHtmlSha256Prefix": "1f2d2934caf2",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:47",
+        "webSlotNodeId": "30:50",
+        "mobileSlotNodeId": "30:51"
+      },
+      "captures": {
+        "web": {
+          "filename": "058-direct-desktop-template-54-preview-3123.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "7430cd500a5f045be934d141ee3e1c5a4df8d29d4a943c1d22bea803ebfe1b5b"
+        },
+        "mobile": {
+          "filename": "058-direct-mobile-template-54-preview-3123.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "53852c4ab1e1b6eb5e1a2ade4c8aa01014a7911ecc4eb5ea26979cd20ec93748"
+        }
+      }
+    },
+    {
+      "sequence": 59,
+      "templateId": 27,
+      "previewId": 964,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片1、链接2",
+      "mobileOverflow": "395>390",
+      "smallTargetCount": 2,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "6d96c6825562",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:52",
+        "webSlotNodeId": "30:55",
+        "mobileSlotNodeId": "30:56"
+      },
+      "captures": {
+        "web": {
+          "filename": "059-direct-desktop-template-27-preview-964.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "e9897a742a690bbfc539a7c3c8705e35c9f731e31a5ee0711469bc4dbc42b02e"
+        },
+        "mobile": {
+          "filename": "059-direct-mobile-template-27-preview-964.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "c1bc31cfdee39a544f50b58f847168b8216bc7e8e393b92a070942b8d3039cc2"
+        }
+      }
+    },
+    {
+      "sequence": 60,
+      "templateId": 42,
+      "previewId": 1241,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片4、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "99cffca506f7",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:57",
+        "webSlotNodeId": "30:60",
+        "mobileSlotNodeId": "30:61"
+      },
+      "captures": {
+        "web": {
+          "filename": "060-direct-desktop-template-42-preview-1241.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "46e77f5bd8d4c63188a4aa0a9ffb3998679a99645a52fccedc44d3785e1970eb"
+        },
+        "mobile": {
+          "filename": "060-direct-mobile-template-42-preview-1241.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "b6d5b72eaca09fb14ddb0d747cd165e15f4bc5678eb9fd7350b93b91050ae873"
+        }
+      }
+    },
+    {
+      "sequence": 61,
+      "templateId": 12,
+      "previewId": 73,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片6、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "a05093bc7094",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:62",
+        "webSlotNodeId": "30:65",
+        "mobileSlotNodeId": "30:66"
+      },
+      "captures": {
+        "web": {
+          "filename": "061-direct-desktop-template-12-preview-73.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "4a27c10806cdc386faeed7efcd6c6b4a484cce9b7d0d30136896c0c1db79cc09"
+        },
+        "mobile": {
+          "filename": "061-direct-mobile-template-12-preview-73.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "598723735834b4c0d3f52b3005cd2b0fcf31edf3a135d8e9b0d4f1b086c5736b"
+        }
+      }
+    },
+    {
+      "sequence": 62,
+      "templateId": 15,
+      "previewId": 76,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "图片4、链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 1,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "2bd7b1f14121",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "30:67",
+        "webSlotNodeId": "30:70",
+        "mobileSlotNodeId": "30:71"
+      },
+      "captures": {
+        "web": {
+          "filename": "062-direct-desktop-template-15-preview-76.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "8db231b7d1115ffe6500e86c8285cad7f6fa2bf84b41f571c851b3fa06e66ff8"
+        },
+        "mobile": {
+          "filename": "062-direct-mobile-template-15-preview-76.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "d3af3b01f6fc37d1e64868c5b3d052fd0910ffb66487fd1f4c735cc6aec1991e"
+        }
+      }
+    },
+    {
+      "sequence": 63,
+      "templateId": 14,
+      "previewId": 75,
+      "observedLayoutProfile": "mobile_column",
+      "observedLayoutLabel": "居中500栏",
+      "observedBreakpoints": "仅基础断点",
+      "observedSourceSignals": "链接1",
+      "mobileOverflow": "无",
+      "smallTargetCount": 1,
+      "fixedCount": 0,
+      "stickyCount": 0,
+      "reducedMotionObserved": false,
+      "sourceHtmlSha256Prefix": "ce3701d66e0f",
+      "sourceCheck": "通过",
+      "figma": {
+        "cardNodeId": "31:2",
+        "webSlotNodeId": "31:5",
+        "mobileSlotNodeId": "31:6"
+      },
+      "captures": {
+        "web": {
+          "filename": "063-direct-desktop-template-14-preview-75.jpg",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "sha256": "fe609962f35558243c1678bfaf76b21532bda40d0ccfdce8df2391fafa878abd"
+        },
+        "mobile": {
+          "filename": "063-direct-mobile-template-14-preview-75.jpg",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sha256": "df0e56793d940606bd8be559925a30a690bfc93d6827d25ee57bb807b85c97eb"
+        }
+      }
+    }
+  ]
+}
