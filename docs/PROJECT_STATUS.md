@@ -234,7 +234,8 @@
 - 已于 2026-08-30 完成目标站的首次只读证据归档，覆盖账号与会员、标准/快速分流、广告回传、落地页模板与编辑器、表单、Cloak、域名、员工、可观察 API、技术栈、推断数据模型、安全合规风险和 Cloudflare 自建映射。
 - 已记录观察时点约 63 个已发布模板、32 个模板分类、55 个普通组件和 17 个成品组件，并将页面实测、前端资源、平台自述、技术推断和待验证内容分开标记。
 - 研究档案只作为产品与技术输入，不代表取得目标站后端源码、专有数据、IP/审核规则库、模板版权或广告平台权限；广告审核规避型 Cloak 明确列为不建设能力。
-- 完整记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
+- 已形成完整独立建设文档集：产品文档覆盖稳定需求 ID、角色权限、业务规则、状态机、指标与验收；技术文档覆盖 Cloudflare 架构、领域模型、API、队列、安全、发布与测试；设计文档覆盖页面 ID、顺序式编辑器、设计系统、响应式、无障碍与 QA。
+- 文档总索引见 `docs/chuhai7/README.md`，原始研究记录见 `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`。
 
 ## 通用广告归因
 
@@ -327,6 +328,7 @@ corepack pnpm verify:seo:production
 - `AGENTS.md`：开发和分支规范。
 - `docs/TECHNICAL_SPEC.md`：API、Schema、权限和安全契约。
 - `docs/CHUHAI7_PRODUCT_TECHNICAL_ANALYSIS.md`：CHUHAI7 产品、落地页、技术、专有数据与自建可行性研究档案。
+- `docs/chuhai7/README.md`：海外营销与落地页平台完整产品、技术和 UI/UX 文档集入口。
 - `docs/AD_PLATFORM_ARCHITECTURE.md`：归因架构。
 - `docs/DEPLOYMENT.md`：Cloudflare 资源和发布流程。
 - `docs/GIT_WORKFLOW.md`：分支、PR、tag 和 commit。
