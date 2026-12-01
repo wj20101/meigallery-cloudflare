@@ -1,0 +1,52 @@
+# 2026-12-01 项目依赖、性能与 Cloudflare 用量复核
+
+已完成生产用量、依赖和迁移复核。生产 API 与 Web 均在 7 月 29 日部署，两个公开版本端点此次均返回 HTTP 200 和提交 `f34f2b9`，API 报告 D1 正常。本地分析覆盖 `dev` 的 `0b30334` 和当时暂存的营销落地页改动。生产提交与当前工作区的主锁文件一致。[API 健康状态](https://api.616618.xyz/api/health) · [Web 版本](https://616618.xyz/__release)
+
+## 连接提示
+
+Cloudflare 插件两次访问账单用量接口时，都收到“授权已接受，请重试”，两次均未取得账单数据。授权提示后，身份复查仍返回同一身份，生产 D1 编号在三个可见账号中只匹配一个。指定该账号后，Workers 版本、D1 用量和 R2 用量均可读取。Cloudflare 的接口定义要求账单用量具有独立的 `Billing Read` 权限。可见响应没有提供令牌到期时间或刷新失败原因。
+
+本机有两份指向同一官方 MCP 地址的插件描述，旧版入口名为 `cloudflare-api`，本次所选入口为 `cloudflare`。项目配置中未发现额外注册，也没有两个入口争用凭证的记录。另有一次已准备的指标查询遇到客户端工具目录变更，重新获取工具后，同一身份成功执行了该查询。若需要按发票核价，优先核对本次所选连接在目标账号的账单读取授权。Cloudflare 的 OAuth 客户端在缺少操作所需权限或刷新失败时，都可能再次请求授权。[Cloudflare MCP 授权说明](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/) · [OAuth 再授权说明](https://developers.cloudflare.com/agents/model-context-protocol/guides/oauth-mcp-client/)
+
+## 升级顺序
+
+`pnpm -r outdated` 检出 23 个可更新的工作区直接依赖。按 `pnpm audit` 汇总，全量依赖有 6 项严重、56 项高危、66 项中危、17 项低危。仅检查生产依赖树时为 6 项严重、44 项高危、48 项中危、14 项低危。生产依赖树也含 Nuxt 引入的开发工具，例如 `@nuxt/devtools@3.2.4`。公告计数用于安排升级，每项线上暴露面还取决于实际打包内容、启用功能和运行平台。
+
+| 顺序 | 锁定版本 → 已核对的版本 | 处理与验收 |
+| --- | --- | --- |
+| 先修线上框架 | Hono `4.12.29 → 4.13.23`，Nuxt `4.4.8 → 4.7.1` | 两者均命中维护者公告，涉及路由中间件和 SSR。按现网提交准备安全补丁，重算传递依赖并复审。回归游客、管理员、会员到期后的媒体权限、SSR 错误页和 Web → API Service Binding，再独立验证两个 Worker。 |
+| 随前端回归 | Nuxt UI `4.9.0 → 4.13.1`，Vue `3.5.39 → 3.5.46`，Vue Router `5.1.0 → 5.6.0`，Tailwind CSS `4.3.2 → 4.3.5` | 检查后台表单、路由别名和移动端图库。H3 的 1.x 最新仍为 `1.15.11`；目标 Nuxt 的 `@nuxt/nitro-server@4.7.1` 仍依赖 `h3@^1.15.11` 和 `nitropack@^2.14.0`，本批保留 H3 1.x。 |
+| 单独验证 Cloudflare 工具链 | Wrangler `4.110.0 → 4.170.0`，Workers 类型 `5.20260712.1 → 5.20261129.1` | 目标 Wrangler 自带 `miniflare@5.20261129.0-beta`；API 的 D1 测试直接固定 `4.20260708.1`，其稳定标签为 `4.20260730.0`。分别验证 D1 集成测试、两个 Worker 的模拟打包和绑定。两个 Worker 的运行兼容日期为 `2026-05-26`，日期变更单独在开发环境验证。 |
+| 后续工具升级 | TypeScript `6.0.3 → 7.0.2`，Vitest 和覆盖率插件 `4.1.10 → 5.1.2`，Playwright `1.61.1 → 1.65.1` | Vitest 与覆盖率插件同步升级。检查类型诊断、覆盖率、浏览器安装和现有端到端测试。 |
+
+独立模板原型使用另一份 npm 锁文件。单独执行 `npm audit --package-lock-only` 得到 5 项高危、1 项中危，其中直接依赖 Vite 可从 `6.4.2` 升至同主版本的 `6.4.6`。该原型没有计入上面的 23 项。[原型依赖清单](../prototypes/chuhai7-template-runtime/package.json)
+
+维护者的公告与版本元数据可用于核对升级边界。[Hono 路由修复](https://github.com/honojs/hono/security/advisories/GHSA-h7mg-cq63-vhpq) · [Nuxt SSR 错误处理修复](https://github.com/nuxt/nuxt/security/advisories/GHSA-96x6-fvhx-49hg) · [Nuxt 服务端依赖](https://registry.npmjs.org/@nuxt%2Fnitro-server/4.7.1) · [Wrangler 依赖](https://registry.npmjs.org/wrangler/4.170.0)
+
+## 发布前需要处理的迁移冲突
+
+生产 D1 账本有 66 条、开发有 74 条，最后分别为 `0066` 和 `0074`，两个环境均未执行 `0103`。以启用外键的本地空 SQLite 库按编号重放仓库 SQL，成功执行至 `0102`，在 `0103` 收到 `no such table: main.analytics_conversion_actions`。`0052` 已删除这张表，`0103` 仍在其上创建两个触发器。当前开发分支的迁移链执行至此会中断。生产应用依赖补丁可以从现网基线单独验证和发布。
+
+修订登记为待执行的迁移时，应把注销期间的归因写入约束对照现有唯一事实入口 `attribution_conversion_facts` 核验。在隔离副本上覆盖空库、从 `0066` 和从 `0074` 升至 `0120` 的三条路径，并验证注销隐私约束。[旧表删除位置](../packages/api/migrations/0052_unified_attribution_contract.sql) · [注销触发器](../packages/api/migrations/0103_app_data_rights_irreversible_deletion.sql)
+
+## 生产用量与成本
+
+下表的时间窗为 2026 年 11 月 1 日至 30 日，按 UTC 完整自然月统计。数据来自 Cloudflare GraphQL Analytics，仅筛选项目的生产 Worker、数据库和媒体桶。Workers 的 `errors` 统计执行错误，HTTP 状态码和页面体验需分别观测。[Cloudflare Analytics 统计口径](https://developers.cloudflare.com/analytics/graphql-api/)
+
+| 生产资源 | 11 月观测 | 对项目的意义 |
+| --- | --- | --- |
+| Web Worker | 86,340 次调用，227,710 次子请求，执行错误 0。CPU P50 / P99 为 8.87 / 182.69 毫秒 | 平均每次 Web 调用有 2.64 次子请求。可从公开首页的 SSR 请求顺序入手，再按路径观察首字节时间。 |
+| API Worker | 248,420 次调用，执行错误 0。CPU P50 / P99 为 0.84 / 22.94 毫秒 | 两个 Worker 共 334,760 次调用，合计约 256 万 CPU 毫秒。Standard 方案账号每月含 1,000 万请求、3,000 万 CPU 毫秒。[Workers 计价](https://developers.cloudflare.com/workers/platform/pricing/) |
+| D1 | 65,881,514 行读、22,668 行写，查询批次 P95 为 1.38 毫秒 | 与 Workers Paid 的账号月含量 250 亿行读、5,000 万行写对照，项目读写规模较小。应先减少最集中的空扫描。[D1 计价](https://developers.cloudflare.com/d1/platform/pricing/) |
+| R2 | 媒体桶 30 天的日峰值平均约 0.322 GB（含元数据），4,183 次 `GetObject`；11 月 30 日有 2,860 个对象 | Standard 每月含 10 GB-month、1,000 万次 B 类操作。当前优先保留私有媒体访问和回收策略，暂无扩容或切换低频存储的用量依据。[R2 计价](https://developers.cloudflare.com/r2/pricing/) |
+
+包含额度由账号共享。以上项目指标支持容量判断；账号中其他资源的消耗、合同折扣和实际应付金额仍须以账单核对。
+
+## 优先改的两条路径
+
+1. **为注册补偿的存在性查询补索引。** 11 月 24 至 30 日，生产 D1 总计读取 14,497,761 行。D1 Insights 显示补偿查询执行 163 次、读取 11,705,356 行、返回 0 行，约占总读取的 **80.7%**，平均每次 64.94 毫秒。线上只读 `EXPLAIN QUERY PLAN` 显示，在逐个检查用户时执行 `SCAN fact`。在本地 `0066` 结构上，仅为 `CompleteRegistration` 记录建立与现有查询一致的用户编号表达式部分索引，执行计划即变为 `SEARCH fact USING INDEX … (<expr>=?)`。保留现有补偿周期与幂等写入。验收时核对历史记录覆盖、补偿结果、每次读取行数和索引维护带来的写入变化。即使账号已超出读额度，按公开单价计算，这一周的全部相关读取也只约 0.012 美元；收益主要是给数据增长和并发查询留出余量。[补偿查询](../packages/api/src/services/registration-conversion-recovery.ts) · [D1 计价](https://developers.cloudflare.com/d1/platform/pricing/)
+2. **缩短游客首页的服务端等待。** 根组件顺序等待公开设置和 `/api/me`，首页又顺序等待热门图库和精选案例。后两项相互独立，可并发获取；匿名 SSR 可按有无会话凭证决定是否查询当前用户，首轮水合可复用已验证的登录态。保留登录、退出与会员到期后的服务端复核。同周热门排序读取 647,208 行，精确总数查询读取 536,310 行；首页只消费列表，可在保留其他调用方分页契约的情况下跳过该页不使用的总数。验收分别比较游客和登录用户的首页子请求数、移动端 P75 首字节时间与最大内容绘制时间。共享缓存若用于公开列表，需要在撤回发布时失效，携带用户状态和会员媒体的响应应保持隔离。[根组件](../packages/web/app/app.vue) · [首页请求](../packages/web/app/pages/index.vue) · [图库列表查询](../packages/api/src/routes/galleries.ts)
+
+## 本地验证
+
+当前工作区的 API 类型检查、Nuxt 生产构建、API 和 Web 的 Wrangler 模拟打包均通过。Wrangler 报告的压缩脚本大小分别为 API 724.82 KiB、Web 688.34 KiB，Web 另有 157 个静态文件。首次受限网络构建中字体元数据拉取出现重试；允许网络访问后，同一构建顺利完成。前台主字体已使用系统字体栈，可核对营销模板字体需求后收窄构建时启用的字体来源。[字体设置](../packages/web/app/assets/css/main.css)
