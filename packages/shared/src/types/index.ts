@@ -339,6 +339,40 @@ export type InviteCodeStatusResponse =
     }
 
 export type { ContactMethod, ContactMethodAdmin } from './contact'
+export {
+  MARKETING_CHANNEL_PROVIDERS,
+  MARKETING_COMPONENT_DEFINITIONS,
+  MARKETING_COMPONENT_TYPES,
+  MARKETING_DOCUMENT_SCHEMA_VERSION,
+  MARKETING_LAYOUT_PROFILES,
+  MARKETING_LINK_KINDS,
+  createMarketingComponent,
+  isMarketingPageDocument,
+  isSafeMarketingLinkTarget,
+  isSafeMarketingMediaSource,
+  validateMarketingPageDocument,
+} from './marketing-landing-page'
+export type {
+  MarketingBlueprintDefinition,
+  MarketingChannelProvider,
+  MarketingComponentDefinition,
+  MarketingComponentGroup,
+  MarketingComponentInstance,
+  MarketingComponentPriority,
+  MarketingComponentType,
+  MarketingJsonObject,
+  MarketingJsonPrimitive,
+  MarketingJsonValue,
+  MarketingLayoutProfile,
+  MarketingLinkKind,
+  MarketingLinkTarget,
+  MarketingPageDocument,
+  MarketingPageTheme,
+  MarketingTemplateManifest,
+  MarketingValidationIssue,
+  MarketingValidationResult,
+  MarketingValidationSeverity,
+} from './marketing-landing-page'
 export type {
   AppApiError,
   AppApiErrorResponse,

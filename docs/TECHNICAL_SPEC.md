@@ -762,8 +762,17 @@ App 公开人物查询统一要求：认证有效、发布有效、用途授权�
 
 ### 管理员 API `[当前实现 / 部分实现]`
 
+营销落地页 Stage A 使用 `/api/v1/admin/marketing` 前缀，全部要求 admin+；工作区再执行 owner/operator/analyst/reviewer 资源权限。production 由 `MARKETING_ADMIN_ENABLED=false` 默认关闭，公开读取 `/api/v1/marketing/public/pages/:publicId` 由独立 `MARKETING_PUBLIC_RENDERING_ENABLED=false` 默认关闭。
+
 | 方法 | 路径 | 说明 | 角色 |
 |------|------|------|------|
+| GET | `/api/v1/admin/marketing/catalog-meta` | 63 模板、12 蓝图和双布局统计 | admin+ |
+| GET | `/api/v1/admin/marketing/templates[/:catalogId]` | 全量 clean-room 模板目录或完整页面文档 | admin+ |
+| GET/POST | `/api/v1/admin/marketing/workspaces` | 本人营销工作区列表或创建 owner 工作区；创建写审计 | admin+ |
+| POST | `/api/v1/admin/marketing/templates/:catalogId/copy` | 使用 `Idempotency-Key` 复制模板为 D1 草稿 | admin+ + owner/operator |
+| GET | `/api/v1/admin/marketing/pages[/:pageId]` | 工作区页面列表或草稿详情 | admin+ + 工作区成员 |
+| PUT | `/api/v1/admin/marketing/pages/:pageId/draft` | 最大 512 KiB 页面文档的 revision 乐观锁保存与审计 | admin+ + owner/operator |
+| POST | `/api/v1/admin/marketing/pages/:pageId/validate` | 草稿或模拟发布结构/政策校验，不产生发布副作用 | admin+ + 工作区成员 |
 | GET | `/api/admin/dashboard` | 数据概览 | admin+ |
 | GET | `/api/admin/galleries` | 图库列表（含草稿） | admin+ |
 | POST | `/api/admin/galleries` | 创建图库 | admin+ |

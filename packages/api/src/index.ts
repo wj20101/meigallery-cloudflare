@@ -23,6 +23,7 @@ import { conversionRoutes } from './routes/conversions'
 import { adAttributionRoutes } from './routes/ad-attribution'
 import { inviteRoutes } from './routes/invites'
 import { appV2Routes } from './routes/app-v2'
+import { adminMarketingRoutes, publicMarketingRoutes } from './routes/marketing'
 import { PUBLIC_SETTING_KEYS } from './utils/site-settings'
 import { sanitizePublicSiteSetting, sanitizePublicSiteSettings } from './utils/public-site-settings'
 import { HOME_AD_PLACEMENT, type HomeAdRow, serializePublicHomeAd } from './utils/home-ads'
@@ -174,6 +175,8 @@ export type Bindings = {
   APP_OPERATIONS_CLOUDFLARE_WORKER_SCRIPTS?: string
   APP_OPERATIONS_CLOUDFLARE_D1_DATABASE_ID?: string
   APP_OPERATIONS_CLOUDFLARE_R2_BUCKETS?: string
+  MARKETING_ADMIN_ENABLED?: string
+  MARKETING_PUBLIC_RENDERING_ENABLED?: string
 }
 
 // Durable Object 类必须由 Worker 入口导出；binding 与 migration 配置在开发全部完成后统一落地。
@@ -306,6 +309,7 @@ for (const path of [
   '/api/invites/*',
   '/api/settings/public',
   '/api/v2/*',
+  '/api/v1/marketing/public/*',
 ]) {
   app.use(path, rateLimiter({
     name: 'public-api',
@@ -359,6 +363,12 @@ app.use('/api/admin/*', rateLimiter({
   limit: adminApiRateLimit.requests,
   windowMs: rateLimitWindowMs(adminApiRateLimit.window),
 }))
+app.use('/api/v1/admin/marketing/*', rateLimiter({
+  name: 'marketing-admin-api',
+  keyBy: 'session',
+  limit: adminApiRateLimit.requests,
+  windowMs: rateLimitWindowMs(adminApiRateLimit.window),
+}))
 
 // 受保护媒体访问接口兜底：每 user 每分钟 30 次
 app.use('/api/media/*/access', rateLimiter({
@@ -384,6 +394,8 @@ app.route('/api/conversions', conversionRoutes)
 app.route('/api/ad-attribution', adAttributionRoutes)
 app.route('/api/invites', inviteRoutes)
 app.route('/api/v2', appV2Routes)
+app.route('/api/v1/marketing/public', publicMarketingRoutes)
+app.route('/api/v1/admin/marketing', adminMarketingRoutes)
 // 公开站点信息（不需要登录）
 app.get('/api/settings/public', async (c) => {
   const db = c.env.DB

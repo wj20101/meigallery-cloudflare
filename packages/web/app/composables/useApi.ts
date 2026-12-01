@@ -59,10 +59,7 @@ export function useApi() {
   }
 
   function shouldConfirmDevAdminWrite(path: string, method: string): boolean {
-    return import.meta.client
-      && appEnv === 'dev'
-      && path.startsWith('/api/admin/')
-      && mutatingMethods.has(method.toUpperCase())
+    return requiresDevAdminWriteConfirmation(path, method, appEnv, import.meta.client, mutatingMethods)
   }
 
   function confirmDevAdminWrite(path: string, method: string): void {
@@ -204,6 +201,19 @@ export function useApi() {
   }
 
   return { api, apiResponse, baseURL: '' }
+}
+
+export function requiresDevAdminWriteConfirmation(
+  path: string,
+  method: string,
+  appEnv: string,
+  isClient: boolean,
+  mutatingMethods: ReadonlySet<string> = new Set(['POST', 'PUT', 'PATCH', 'DELETE']),
+): boolean {
+  return isClient
+    && appEnv === 'dev'
+    && (path.startsWith('/api/admin/') || path.startsWith('/api/v1/admin/'))
+    && mutatingMethods.has(method.toUpperCase())
 }
 
 function forwardSsrResponseCookies(event: ReturnType<typeof useRequestEvent>, response: Response) {
