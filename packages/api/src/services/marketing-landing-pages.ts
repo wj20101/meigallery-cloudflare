@@ -125,17 +125,15 @@ interface PageRow {
 interface IdempotencyRow {
   payload_sha256: string
   resource_id: string | null
-  response_json: string | null
 }
 
 interface PublishedPageRow {
   public_id: string
-  title: string
   slug: string
   content_json: string
   content_sha256: string
   version_number: number
-  updated_at: string
+  immutable_at: string
 }
 
 export function isMarketingAdminEnabled(env: { APP_ENV: string; MARKETING_ADMIN_ENABLED?: string }): boolean {
@@ -271,25 +269,22 @@ export async function copyMarketingTemplateToDraft(
     sha256Hex(idempotencyKey),
     sha256Hex(payloadJson),
   ])
-  const replay = await db.prepare(`
-    SELECT payload_sha256, resource_id, response_json
-    FROM marketing_write_requests
-    WHERE workspace_id = ? AND actor_user_id = ?
-      AND operation = 'template.copy' AND idempotency_key_hash = ?
-      AND datetime(expires_at) > datetime('now')
-  `).bind(workspaceId, actorId, idempotencyKeyHash).first<IdempotencyRow>()
-  if (replay) {
-    if (replay.payload_sha256 !== payloadSha256) {
+  const keyParams = [workspaceId, actorId, idempotencyKeyHash] as const
+  const readReplay = async () => {
+    const row = await db.prepare(`
+      SELECT payload_sha256, resource_id FROM marketing_write_requests
+      WHERE workspace_id = ? AND actor_user_id = ?
+        AND operation = 'template.copy' AND idempotency_key_hash = ? AND expires_at > datetime('now')
+    `).bind(...keyParams).first<IdempotencyRow>()
+    if (!row) return null
+    if (row.payload_sha256 !== payloadSha256) {
       throw new MarketingServiceError(409, 'IDEMPOTENCY_CONFLICT', '相同 Idempotency-Key 对应了不同请求')
     }
-    if (!replay.resource_id) throw new MarketingServiceError(503, 'IDEMPOTENCY_RESULT_UNAVAILABLE', '幂等结果暂不可用')
-    return { page: await getMarketingPage(db, actorId, replay.resource_id), replayed: true }
+    if (!row.resource_id) throw new MarketingServiceError(503, 'IDEMPOTENCY_RESULT_UNAVAILABLE', '幂等结果暂不可用')
+    return { page: await getMarketingPage(db, actorId, row.resource_id), replayed: true }
   }
-
-  const slugConflict = await db.prepare(`
-    SELECT id FROM marketing_landing_pages WHERE workspace_id = ? AND slug = ? LIMIT 1
-  `).bind(workspaceId, slug).first<{ id: string }>()
-  if (slugConflict) throw new MarketingServiceError(409, 'MARKETING_PAGE_SLUG_CONFLICT', '页面短码已存在')
+  const existing = await readReplay()
+  if (existing) return existing
 
   const pageId = secureId('mkt_page')
   const publicId = secureId('mktp').replaceAll('-', '')
@@ -313,6 +308,27 @@ export async function copyMarketingTemplateToDraft(
 
   try {
     await db.batch([
+      // 本键到期即可重用，同时利用过期索引每次回收少量旧请求。
+      db.prepare(`
+        DELETE FROM marketing_write_requests WHERE id IN (
+          SELECT id FROM marketing_write_requests WHERE expires_at <= datetime('now') ORDER BY expires_at, id LIMIT 32
+        ) OR (workspace_id = ? AND actor_user_id = ? AND operation = 'template.copy'
+          AND idempotency_key_hash = ? AND expires_at <= datetime('now'))
+      `).bind(...keyParams),
+      db.prepare(`
+        INSERT INTO marketing_write_requests (
+          id, workspace_id, actor_user_id, operation, idempotency_key_hash,
+          payload_sha256, resource_id, response_json, expires_at
+        ) VALUES (?, ?, ?, 'template.copy', ?, ?, ?, ?, datetime('now', '+1 day'))
+      `).bind(
+        requestId,
+        workspaceId,
+        actorId,
+        idempotencyKeyHash,
+        payloadSha256,
+        pageId,
+        JSON.stringify({ pageId, publicId }),
+      ),
       db.prepare(`
         INSERT INTO marketing_landing_pages (
           id, public_id, workspace_id, title, slug, internal_note, status,
@@ -358,25 +374,14 @@ export async function copyMarketingTemplateToDraft(
         WHERE id = ?
       `).bind(versionId, pageId),
       db.prepare(`
-        INSERT INTO marketing_write_requests (
-          id, workspace_id, actor_user_id, operation, idempotency_key_hash,
-          payload_sha256, resource_id, response_json, expires_at
-        ) VALUES (?, ?, ?, 'template.copy', ?, ?, ?, ?, datetime('now', '+1 day'))
-      `).bind(
-        requestId,
-        workspaceId,
-        actorId,
-        idempotencyKeyHash,
-        payloadSha256,
-        pageId,
-        JSON.stringify({ pageId, publicId }),
-      ),
-      db.prepare(`
         INSERT INTO admin_audit_logs (id, admin_id, action, target_type, target_id, after_value)
         VALUES (?, ?, 'marketing.page.create_from_template', 'marketing_landing_page', ?, ?)
       `).bind(auditId, actorId, pageId, JSON.stringify({ workspaceId, publicId, catalogId: template.catalogId, version: template.version })),
     ])
   } catch (error) {
+    // 并发提交或响应中断时，先读取已经提交的幂等结果。
+    const replay = await readReplay()
+    if (replay) return replay
     throw normalizeWriteError(error)
   }
 
@@ -526,8 +531,8 @@ export async function saveMarketingPageDraft(
 export async function getPublishedMarketingPage(db: D1Database, publicId: string) {
   const normalizedPublicId = requireResourceId(publicId, '公开页面')
   const row = await db.prepare(`
-    SELECT page.public_id, page.title, page.slug, version.content_json,
-           version.content_sha256, version.version_number, page.updated_at
+    SELECT page.public_id, page.slug, version.content_json,
+           version.content_sha256, version.version_number, version.immutable_at
     FROM marketing_landing_pages page
     JOIN marketing_landing_page_versions version ON version.id = page.active_version_id
     JOIN marketing_workspaces workspace ON workspace.id = page.workspace_id
@@ -542,11 +547,11 @@ export async function getPublishedMarketingPage(db: D1Database, publicId: string
   const document = parsePageDocument(row.content_json)
   return {
     publicId: row.public_id,
-    title: row.title,
+    title: document.settings.title,
     slug: row.slug,
     version: row.version_number,
     contentSha256: row.content_sha256,
-    updatedAt: row.updated_at,
+    updatedAt: row.immutable_at,
     document,
   }
 }

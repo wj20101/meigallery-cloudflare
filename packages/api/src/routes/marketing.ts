@@ -125,11 +125,14 @@ publicMarketingRoutes.use('*', async (c, next) => {
 
 publicMarketingRoutes.get('/pages/:publicId', (c) => withMarketingError(c, async () => {
   const data = await getPublishedMarketingPage(c.env.DB, c.req.param('publicId'))
-  const etag = `"${data.contentSha256}"`
-  if (c.req.header('If-None-Match') === etag) return c.body(null, 304)
+  const etag = `"${data.version}-${data.contentSha256}-${encodeURIComponent(data.slug)}"`
   c.header('ETag', etag)
   c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
   c.header('X-Marketing-Version', String(data.version))
+  const validators = c.req.header('If-None-Match')?.trim()
+  if (validators === '*' || validators?.split(',').some(tag => tag.trim().replace(/^W\//u, '') === etag)) {
+    return c.body(null, 304)
+  }
   return c.json({ data })
 }))
 

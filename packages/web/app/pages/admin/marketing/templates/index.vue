@@ -37,6 +37,7 @@ const detailTab = ref<'preview' | 'source'>('preview')
 const copyTitle = ref('')
 const copySlug = ref('')
 const copying = ref(false)
+let copyAttempt: { intent: string; key: string } | undefined
 let lastLoadedCatalogId = ''
 
 const filteredTemplates = computed(() => {
@@ -130,21 +131,22 @@ async function ensureWorkspace() {
 }
 
 async function copySelectedTemplate(): Promise<void> {
-  if (!selectedTemplate.value || !copyTitle.value.trim() || !copySlug.value.trim()) return
+  const catalogId = selectedTemplate.value?.catalogId
+  const title = copyTitle.value.trim()
+  const slug = copySlug.value.trim()
+  if (copying.value || !catalogId || !title || !slug) return
   copying.value = true
   try {
     const workspace = await ensureWorkspace()
-    const result = await marketing.copyTemplate(
-      selectedTemplate.value.catalogId,
-      {
-        workspaceId: workspace.id,
-        title: copyTitle.value.trim(),
-        slug: copySlug.value.trim(),
-      },
-      createMarketingIdempotencyKey(`template-copy:${selectedTemplate.value.catalogId}`),
-    )
+    const payload = { workspaceId: workspace.id, title, slug }
+    const intent = JSON.stringify([catalogId, payload])
+    if (copyAttempt?.intent !== intent) {
+      copyAttempt = { intent, key: createMarketingIdempotencyKey(`template-copy:${catalogId}`) }
+    }
+    const result = await marketing.copyTemplate(catalogId, payload, copyAttempt.key)
     toast.add({ title: result.meta.replayed ? '已恢复相同复制请求' : '模板已复制为草稿', color: 'success' })
     await navigateTo(`/admin/marketing/pages/${result.data.id}`)
+    copyAttempt = undefined
   }
   catch (error) {
     toast.add({ title: resolveApiErrorMessage(error, '复制模板失败'), color: 'error' })

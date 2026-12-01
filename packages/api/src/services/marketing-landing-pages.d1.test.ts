@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Miniflare } from 'miniflare'
+import { publicMarketingRoutes } from '../routes/marketing'
+import type { Bindings } from '../index'
 import {
   MarketingServiceError,
   copyMarketingTemplateToDraft,
@@ -20,7 +22,7 @@ const MARKETING_MIGRATION = readFileSync(
 let miniflare: Miniflare
 let db: D1Database
 
-beforeAll(async () => {
+beforeEach(async () => {
   miniflare = new Miniflare({
     modules: true,
     script: 'export default { fetch() { return new Response("ok") } }',
@@ -48,24 +50,7 @@ beforeAll(async () => {
   await db.prepare("INSERT INTO users (id, email) VALUES (1, 'owner@example.com'), (2, 'other@example.com')").run()
 })
 
-beforeEach(async () => {
-  await db.exec(executableSql(`
-    DELETE FROM marketing_write_requests;
-    DELETE FROM marketing_publish_jobs;
-    DELETE FROM marketing_landing_page_versions;
-    DELETE FROM marketing_landing_pages;
-    DELETE FROM marketing_template_versions;
-    DELETE FROM marketing_templates;
-    DELETE FROM marketing_template_categories;
-    DELETE FROM marketing_workspace_members;
-    DELETE FROM marketing_workspaces;
-    DELETE FROM admin_audit_logs;
-  `))
-})
-
-afterAll(async () => {
-  await miniflare.dispose()
-})
+afterEach(async () => { await miniflare?.dispose() })
 
 describe('营销落地页 D1 控制面', () => {
   it('创建工作区、复制模板和重放幂等请求保持同一草稿', async () => {
@@ -157,6 +142,56 @@ describe('营销落地页 D1 控制面', () => {
       WHERE action = 'marketing.page.draft.save' AND target_id = ?
     `).bind(created.page.id).first<{ count: number }>()
     expect(saveAudits?.count).toBe(1)
+  })
+  it('并发重试只创建一份草稿和审计，到期的键可用于新的短码', async () => {
+    const workspace = await createMarketingWorkspace(db, 1, { name: '复制重试测试' })
+    const input = { workspaceId: workspace.id, catalogId: 'mkt_tpl_01', title: '测试页', slug: 'sample', idempotencyKey: 'same-intent-key' }
+    const copies = await Promise.all([copyMarketingTemplateToDraft(db, 1, input), copyMarketingTemplateToDraft(db, 1, input)])
+    expect(copies.map(copy => copy.replayed).sort()).toEqual([false, true])
+    expect(new Set(copies.map(copy => copy.page.id)).size).toBe(1)
+    await expect(copyMarketingTemplateToDraft(db, 1, { ...input, idempotencyKey: 'different-intent-key' }))
+      .rejects.toMatchObject({ status: 409, code: 'MARKETING_PAGE_SLUG_CONFLICT' })
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM admin_audit_logs WHERE action='marketing.page.create_from_template'").first('n')).toBe(1)
+    await db.prepare("UPDATE marketing_write_requests SET expires_at=datetime('now','-1 day')").run()
+    const next = await copyMarketingTemplateToDraft(db, 1, { ...input, slug: 'second' })
+    expect(next.replayed).toBe(false)
+    expect(next.page.id).not.toBe(copies[0]?.page.id)
+    expect(await db.prepare('SELECT COUNT(*) AS n FROM marketing_write_requests').first('n')).toBe(1)
+  })
+
+  it('保存新草稿不会变更已发布响应，条件请求返回同一组验证头', async () => {
+    const workspace = await createMarketingWorkspace(db, 1, { name: '版本隔离测试' })
+    const { page } = await copyMarketingTemplateToDraft(db, 1, {
+      workspaceId: workspace.id, catalogId: 'mkt_tpl_01', title: '已发布标题', slug: 'stable', idempotencyKey: 'frozen-version-key',
+    })
+    await db.prepare(`
+      INSERT INTO marketing_landing_page_versions (id, page_id, version_number, schema_version, lifecycle,
+        content_json, settings_json, seo_json, content_sha256, created_by, updated_by, last_mutation_id, immutable_at)
+      SELECT 'frozen', page_id, 2, schema_version, 'frozen', content_json, settings_json, seo_json, content_sha256,
+        created_by, updated_by, last_mutation_id, '2026-07-01 14:00:00' FROM marketing_landing_page_versions WHERE id = ?
+    `).bind(page.draftVersionId).run()
+    await db.prepare("UPDATE marketing_landing_pages SET active_version_id='frozen', status='published' WHERE id=?").bind(page.id).run()
+    const read = (headers?: Record<string, string>) => publicMarketingRoutes.request(
+      '/pages/' + page.publicId, { headers }, { DB: db, MARKETING_PUBLIC_RENDERING_ENABLED: 'true' } as Bindings,
+    )
+    const first = await read()
+    const publicBody = await first.text()
+    expect(JSON.parse(publicBody).data).toMatchObject({ title: '已发布标题', updatedAt: '2026-07-01 14:00:00' })
+    const document = structuredClone(page.document)
+    document.settings.title = '尚未发布的草稿'
+    await saveMarketingPageDraft(db, 1, page.id, { baseRevision: page.revision, document })
+    expect((await getMarketingPage(db, 1, page.id)).title).toBe(document.settings.title)
+    expect(await (await read()).text()).toBe(publicBody)
+    const etag = first.headers.get('etag')!
+    for (const validator of [etag, `"other", W/${etag}`, '*']) {
+      const cached = await read({ 'If-None-Match': validator })
+      expect(cached.status).toBe(304)
+      expect(await cached.text()).toBe('')
+      for (const name of ['etag', 'cache-control', 'x-marketing-version']) {
+        expect(cached.headers.get(name)).toBe(first.headers.get(name))
+      }
+    }
+    expect((await read({ 'If-None-Match': '"older"' })).status).toBe(200)
   })
 })
 
