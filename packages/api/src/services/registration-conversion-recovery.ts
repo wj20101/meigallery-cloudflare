@@ -16,16 +16,7 @@ export type RegistrationConversionRecoveryResult = {
   failed: number
 }
 
-export async function recoverRegistrationConversionFacts(
-  db: D1Database,
-  now = new Date(),
-): Promise<RegistrationConversionRecoveryResult> {
-  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
-    throw new Error('REGISTRATION_CONVERSION_RECOVERY_TIME_INVALID')
-  }
-  const cursor = await readRecoveryCursor(db)
-  const matureBefore = new Date(now.getTime() - RECOVERY_GRACE_MS).toISOString()
-  const users = await db.prepare(`
+export const MISSING_REGISTRATION_FACTS_SQL = `
     SELECT u.id, u.created_at
     FROM users u
     WHERE u.id > ?
@@ -36,14 +27,32 @@ export async function recoverRegistrationConversionFacts(
       )
       AND datetime(u.created_at) <= datetime(?)
       AND NOT EXISTS (
+        SELECT 1 FROM attribution_conversion_facts
+        WHERE dedupe_key = 'complete_registration:user:' || u.id
+          AND canonical_event = 'CompleteRegistration'
+      )
+      AND NOT EXISTS (
         SELECT 1
         FROM attribution_conversion_facts AS fact
         WHERE fact.canonical_event = 'CompleteRegistration'
+          AND json_valid(fact.analytics_dimensions_json)
           AND CAST(json_extract(fact.analytics_dimensions_json, '$.userId') AS INTEGER) = u.id
       )
     ORDER BY u.id ASC
-    LIMIT 100
-  `).bind(cursor, matureBefore).all<MissingRegistrationFactUser>()
+    LIMIT ${RECOVERY_LIMIT}
+`
+
+export async function recoverRegistrationConversionFacts(
+  db: D1Database,
+  now = new Date(),
+): Promise<RegistrationConversionRecoveryResult> {
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new Error('REGISTRATION_CONVERSION_RECOVERY_TIME_INVALID')
+  }
+  const cursor = await readRecoveryCursor(db)
+  const matureBefore = new Date(now.getTime() - RECOVERY_GRACE_MS).toISOString()
+  const users = await db.prepare(MISSING_REGISTRATION_FACTS_SQL)
+    .bind(cursor, matureBefore).all<MissingRegistrationFactUser>()
 
   const result: RegistrationConversionRecoveryResult = {
     scanned: users.results.length,
@@ -74,7 +83,8 @@ export async function recoverRegistrationConversionFacts(
   }
 
   const lastUser = users.results.at(-1)
-  await writeRecoveryCursor(db, lastUser?.id ?? (cursor > 0 ? 0 : cursor))
+  const nextCursor = lastUser?.id ?? 0
+  if (nextCursor !== cursor) await writeRecoveryCursor(db, nextCursor)
 
   return result
 }

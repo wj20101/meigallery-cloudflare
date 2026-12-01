@@ -17,10 +17,14 @@ const webSiteJsonLd = computed(() => buildJsonLdScript(buildWebSiteJsonLd({
   keywords: seoKeywords.value,
 })))
 
-// 加载站点设置（SSR + 客户端均执行一次）
-await fetchSettings()
-// 刷新公开页面时也恢复登录态，避免仅受保护路由才读取会话。
-await fetchUser()
+// 服务端能读取 HttpOnly 会话。水合复用本次请求的结果，纯客户端入口自行恢复登录态。
+const hasSession = import.meta.client || /(?:^|;\s*)mei_session\s*=\s*[^;\s]+/.test(useRequestHeaders(['cookie']).cookie ?? '')
+await Promise.all([
+  fetchSettings(),
+  callOnce('initial-web-session', async () => {
+    if (hasSession) await fetchUser()
+  }),
+])
 
 // 全局 SEO meta（子页面可覆盖）
 useHead(() => ({

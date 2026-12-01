@@ -22,8 +22,10 @@ const RECOVERY_LIMIT = 100
 
 // 兼容早期仅在注册去重键中保留账号编号的事实。
 const NAMED_ATTRIBUTION_FACT = `? IN (
-  CAST(json_extract(analytics_dimensions_json, '$.userId') AS INTEGER),
+  CASE WHEN json_valid(analytics_dimensions_json)
+    THEN CAST(json_extract(analytics_dimensions_json, '$.userId') AS INTEGER) END,
   CASE WHEN canonical_event = 'CompleteRegistration' AND dedupe_key GLOB 'complete_registration:user:[0-9]*'
+    AND substr(dedupe_key, length('complete_registration:user:') + 1) NOT GLOB '*[^0-9]*'
     THEN CAST(substr(dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
 )`
 
@@ -1375,8 +1377,10 @@ export async function anonymizeAccountAnalytics(db: D1Database, accountId: numbe
     db.prepare(`
       UPDATE attribution_conversion_facts
       SET dedupe_key = 'anonymized:' || id,
-          analytics_dimensions_json = CASE WHEN canonical_event = 'CompleteRegistration'
-            THEN json_remove(analytics_dimensions_json, '$.userId', '$.visitorId', '$.sessionId', '$.actionTarget')
+          analytics_dimensions_json = CASE
+            WHEN NOT json_valid(analytics_dimensions_json) THEN '{}'
+            WHEN canonical_event = 'CompleteRegistration'
+              THEN json_remove(analytics_dimensions_json, '$.userId', '$.visitorId', '$.sessionId', '$.actionTarget')
             ELSE json_remove(analytics_dimensions_json, '$.userId', '$.visitorId', '$.sessionId') END
       WHERE ${NAMED_ATTRIBUTION_FACT}
     `).bind(accountId),

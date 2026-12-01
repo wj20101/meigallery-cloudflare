@@ -38,13 +38,14 @@ const PAGE_SIZE = 32
 const GALLERY_DISPLAY_LIMIT = 20
 
 // 获取综合热度排序的首页图库数据，供首屏各模块切分复用，避免额外图库请求。
-const { data: galleriesData } = await useAsyncData('home-galleries', () =>
-  api<{ data: GallerySummary[]; total: number }>('/api/galleries', { query: { pageSize: String(PAGE_SIZE), sort: 'hot' } }),
-)
-
-const { data: casesData } = await useAsyncData('home-cases', () =>
-  api<{ data: CaseSummary[] }>('/api/cases', { query: { featured: 'true', pageSize: '6' } }),
-)
+const [{ data: galleriesData }, { data: casesData }] = await Promise.all([
+  useAsyncData('home-galleries', () => api<{ data: GallerySummary[] }>('/api/galleries', {
+    query: { pageSize: String(PAGE_SIZE), sort: 'hot', includeTotal: 'false' },
+  })),
+  useAsyncData('home-cases', () => api<{ data: CaseSummary[] }>('/api/cases', {
+    query: { featured: 'true', pageSize: '6' },
+  })),
+])
 
 const allGalleries = computed(() => galleriesData.value?.data ?? [])
 

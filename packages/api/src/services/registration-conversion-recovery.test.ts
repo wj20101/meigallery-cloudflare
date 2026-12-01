@@ -145,6 +145,7 @@ describe('注册转化事实修复任务', () => {
     expect(scan?.sql).toContain('datetime(u.created_at) <= datetime(?)')
     expect(scan?.params).toEqual([0, '2026-07-10T08:50:00.000Z'])
     expect(result).toEqual({ scanned: 0, created: 0, existing: 0, failed: 0 })
+    expect(db.calls.some(call => call.sql.includes('INSERT INTO site_settings'))).toBe(false)
     expect(recordFactOnlyMock).not.toHaveBeenCalled()
   })
 })

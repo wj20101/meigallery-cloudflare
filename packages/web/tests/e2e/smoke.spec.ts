@@ -180,6 +180,20 @@ test.describe('核心页面 smoke', () => {
     await request.post(`${apiURL}/api/test/reset`)
   })
 
+  test('游客首页 SSR 与水合跳过会话请求，已登录首页只验证一次', async ({ page, request, baseURL }) => {
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    const sessionRequests = async () => {
+      const data = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
+      return data.contextProtectedRequests.filter((item: { endpoint: string }) => item.endpoint === '/api/me')
+    }
+    expect(await sessionRequests()).toHaveLength(0)
+    await page.context().addCookies([{ name: 'mei_session', value: 'mock-session', url: baseURL!, httpOnly: true }])
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    expect(await sessionRequests()).toHaveLength(1)
+  })
+
   test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request }) => {
     const response = await request.get('/')
     const html = await response.text()
@@ -611,7 +625,9 @@ test.describe('核心页面 smoke', () => {
     const renewedSessionRequests = renewedPayload.contextProtectedRequests.filter((item: { endpoint?: string }) => item.endpoint === '/api/me')
     expect(renewedSessionRequests.length).toBeGreaterThan(0)
     expect(renewedSessionRequests.every((item: { cookie?: string }) => item.cookie?.includes('mei_session=renewed-session'))).toBe(true)
-    expect(protectedRequestUrls.length).toBeGreaterThanOrEqual(4)
+    expect(protectedRequestUrls.map(url => new URL(url).pathname)).toEqual(expect.arrayContaining([
+      '/api/conversions/events', '/api/auth/register', '/api/me',
+    ]))
     expect(protectedRequestUrls.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true)
     expect(protectedRequestUrls.some(url => url.includes('meigallery-api-dev.wajie.workers.dev'))).toBe(false)
   })

@@ -798,13 +798,20 @@ BEGIN
   SELECT RAISE(IGNORE);
 END;
 
+-- 注册补偿按账号检查缺失事实，兼容历史导入中没有有效分析维度的记录。
+CREATE INDEX idx_attribution_registration_user
+ON attribution_conversion_facts(CAST(json_extract(analytics_dimensions_json, '$.userId') AS INTEGER))
+WHERE canonical_event = 'CompleteRegistration' AND json_valid(analytics_dimensions_json);
+
 CREATE TRIGGER app_data_rights_deletion_suppress_analytics_conversion_insert
 BEFORE INSERT ON attribution_conversion_facts
 WHEN EXISTS (
   SELECT 1 FROM app_account_security security
   WHERE security.status = 'deletion_pending' AND security.account_id IN (
-    CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER),
+    CASE WHEN json_valid(NEW.analytics_dimensions_json)
+      THEN CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER) END,
     CASE WHEN NEW.canonical_event = 'CompleteRegistration' AND NEW.dedupe_key GLOB 'complete_registration:user:[0-9]*'
+      AND substr(NEW.dedupe_key, length('complete_registration:user:') + 1) NOT GLOB '*[^0-9]*'
       THEN CAST(substr(NEW.dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
   )
 )
@@ -818,8 +825,10 @@ BEFORE UPDATE OF analytics_dimensions_json, dedupe_key, canonical_event ON attri
 WHEN EXISTS (
   SELECT 1 FROM app_account_security security
   WHERE security.status = 'deletion_pending' AND security.account_id IN (
-    CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER),
+    CASE WHEN json_valid(NEW.analytics_dimensions_json)
+      THEN CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER) END,
     CASE WHEN NEW.canonical_event = 'CompleteRegistration' AND NEW.dedupe_key GLOB 'complete_registration:user:[0-9]*'
+      AND substr(NEW.dedupe_key, length('complete_registration:user:') + 1) NOT GLOB '*[^0-9]*'
       THEN CAST(substr(NEW.dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
   )
 )
