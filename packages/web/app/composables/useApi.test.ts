@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchViaApiServiceBinding, useApi } from './useApi'
+import { fetchViaApiServiceBinding, requiresDevAdminWriteConfirmation, useApi } from './useApi'
 
 const h3Mocks = vi.hoisted(() => ({ appendResponseHeader: vi.fn() }))
 vi.mock('h3', () => h3Mocks)
@@ -62,6 +62,27 @@ describe('useApi 浏览器请求目标', () => {
         'Content-Type': 'application/json',
       },
     }))
+  })
+
+  it('dev 环境中的 v1 管理写请求仍要求显式确认', () => {
+    expect(requiresDevAdminWriteConfirmation(
+      '/api/v1/admin/marketing/workspaces',
+      'POST',
+      'dev',
+      true,
+    )).toBe(true)
+    expect(requiresDevAdminWriteConfirmation(
+      '/api/v1/admin/marketing/templates',
+      'GET',
+      'dev',
+      true,
+    )).toBe(false)
+    expect(requiresDevAdminWriteConfirmation(
+      '/api/v1/admin/marketing/workspaces',
+      'POST',
+      'production',
+      true,
+    )).toBe(false)
   })
 })
 

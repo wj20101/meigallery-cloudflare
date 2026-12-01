@@ -14,6 +14,7 @@ describe('Web API 代理头部白名单', () => {
       Accept: ' application/json ',
       Authorization: ' Bearer import-token ',
       'Idempotency-Key': ' audit.request.0123456789abcdef ',
+      'If-None-Match': ' W/"frozen-2" ',
       'CF-Connecting-IP': '203.0.113.10',
       'CF-IPCountry': 'GB',
       'Sec-GPC': '1',
@@ -32,6 +33,7 @@ describe('Web API 代理头部白名单', () => {
       'content-type': 'application/json',
       cookie: 'mei_session=abc',
       'idempotency-key': 'audit.request.0123456789abcdef',
+      'if-none-match': 'W/"frozen-2"',
       'sec-gpc': '1',
       'user-agent': 'Mozilla/5.0',
       'x-audit-download-ticket': 'download-secret',
@@ -112,7 +114,7 @@ describe('Web API 代理头部白名单', () => {
   })
 
   it('逐条保留多个 Set-Cookie，避免 session 与归因上下文被逗号合并', () => {
-    const headers = new Headers({ 'Content-Type': 'application/json', Server: 'hidden' })
+    const headers = new Headers({ 'Content-Type': 'application/json', 'X-Marketing-Version': '2', Server: 'hidden' })
     Object.defineProperty(headers, 'getSetCookie', {
       value: () => [
         'mei_session=abc; Path=/; HttpOnly; Secure; SameSite=Lax',
@@ -122,6 +124,7 @@ describe('Web API 代理头部白名单', () => {
 
     expect(apiProxyResponseHeaderEntries(headers)).toEqual([
       ['content-type', 'application/json'],
+      ['x-marketing-version', '2'],
       ['set-cookie', 'mei_session=abc; Path=/; HttpOnly; Secure; SameSite=Lax'],
       ['set-cookie', 'mei_ad_attribution=context; Path=/; HttpOnly; Secure; SameSite=Lax'],
     ])

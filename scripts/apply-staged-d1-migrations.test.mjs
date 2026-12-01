@@ -14,9 +14,11 @@ const LOCAL = [
   '0117_legacy_import_processing_lease_guard_reservation.sql',
   '0118_external_import_queue_integrity.sql',
   '0119_legacy_import_processing_lease_guards.sql',
+  '0120_marketing_landing_page_stage_a.sql',
 ]
 const EXTENSION_CUTOFF = '0118_external_import_queue_integrity.sql'
 const CONTRACT_GUARD = '0119_legacy_import_processing_lease_guards.sql'
+const POST_GUARD_CUTOFF = '0120_marketing_landing_page_stage_a.sql'
 const TARGET = { databaseName: 'meigallery-db-dev', databaseId: 'dev-database-id' }
 
 describe('分阶段 D1 migration 执行器', () => {
@@ -24,7 +26,7 @@ describe('分阶段 D1 migration 执行器', () => {
     const pending = LOCAL.slice(1)
     assert.deepEqual(
       selectMigrationsThrough(LOCAL, pending, EXTENSION_CUTOFF),
-      pending.slice(0, -1),
+      pending.slice(0, -2),
     )
     assert.deepEqual(
       selectMigrationsThrough(LOCAL, pending, '0115_app_notification_content_lifecycle.sql'),
@@ -34,11 +36,11 @@ describe('分阶段 D1 migration 执行器', () => {
 
   it('拒绝跳号、乱序和仓库外 migration 名称', () => {
     assert.throws(
-      () => selectMigrationsThrough(LOCAL, [LOCAL[1], LOCAL[3], LOCAL[4]], CONTRACT_GUARD),
+      () => selectMigrationsThrough(LOCAL, [LOCAL[1], LOCAL[3], LOCAL[4], LOCAL[5]], CONTRACT_GUARD),
       /STAGED_D1_PENDING_MIGRATIONS_NOT_CONTIGUOUS/u,
     )
     assert.throws(
-      () => selectMigrationsThrough(LOCAL, [LOCAL[2], LOCAL[1], LOCAL[3], LOCAL[4]], CONTRACT_GUARD),
+      () => selectMigrationsThrough(LOCAL, [LOCAL[2], LOCAL[1], LOCAL[3], LOCAL[4], LOCAL[5]], CONTRACT_GUARD),
       /STAGED_D1_PENDING_MIGRATIONS_INVALID/u,
     )
     assert.throws(
@@ -57,12 +59,12 @@ describe('分阶段 D1 migration 执行器', () => {
       target: TARGET,
       listLocalMigrations: async () => LOCAL,
       listPendingMigrations: async () => LOCAL.slice(1),
-      listPendingMigrationsAfter: async () => [CONTRACT_GUARD],
+      listPendingMigrationsAfter: async () => [CONTRACT_GUARD, POST_GUARD_CUTOFF],
       applySelectedMigrations: async names => calls.push(names),
     })
     assert.equal(result.status, 'applied')
-    assert.deepEqual(calls, [LOCAL.slice(1, -1)])
-    assert.deepEqual(result.remaining, [CONTRACT_GUARD])
+    assert.deepEqual(calls, [LOCAL.slice(1, -2)])
+    assert.deepEqual(result.remaining, [CONTRACT_GUARD, POST_GUARD_CUTOFF])
 
     await assert.rejects(
       applyStagedD1Migrations({
@@ -96,7 +98,7 @@ describe('分阶段 D1 migration 执行器', () => {
     )
     const planned = await applyStagedD1Migrations({ ...options, confirmDatabase: TARGET.databaseName })
     assert.equal(planned.status, 'planned')
-    assert.deepEqual(planned.remaining, [CONTRACT_GUARD])
+    assert.deepEqual(planned.remaining, [CONTRACT_GUARD, POST_GUARD_CUTOFF])
     assert.equal(applied, false)
   })
 

@@ -116,6 +116,7 @@ const legacyNavItems: AdminNavItem[] = [
   { to: '/admin/legacy-import', label: '旧站迁移', icon: 'refresh' },
   { to: '/admin/cases', label: '真实案例', icon: 'message' },
   { to: '/admin/ads', label: '广告位', icon: 'megaphone' },
+  { to: '/admin/marketing/templates', activePrefix: '/admin/marketing', label: '落地页', icon: 'megaphone' },
   { to: '/admin/analytics', label: '数据分析', icon: 'chart' },
   { to: '/admin/attribution', label: '广告归因', icon: 'chart' },
   { to: '/admin/invite-codes', label: '邀请码', icon: 'ticket' },

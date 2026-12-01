@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title description">
+  <title id="title">原创企业图库主题抽象视觉</title>
+  <desc id="description">深蓝画廊空间与彩色作品墙构成的企业能力展示。</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172036"/>
+      <stop offset="1" stop-color="#3c326c"/>
+    </linearGradient>
+    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5dfc"/>
+      <stop offset=".5" stop-color="#ff7043"/>
+      <stop offset="1" stop-color="#008b7a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" rx="56" fill="url(#background)"/>
+  <path d="M70 675h1060L980 530H220Z" fill="#fff" opacity=".08"/>
+  <rect x="120" y="100" width="420" height="430" rx="24" fill="#f8faff"/>
+  <rect x="158" y="138" width="344" height="354" rx="14" fill="url(#art)"/>
+  <circle cx="395" cy="245" r="95" fill="#fff" opacity=".38"/>
+  <path d="M160 455c95-145 160-145 245-65 43 40 78 43 97 25v77H158Z" fill="#172036" opacity=".55"/>
+  <rect x="645" y="145" width="385" height="34" rx="17" fill="#fff" opacity=".88"/>
+  <rect x="645" y="212" width="310" height="20" rx="10" fill="#fff" opacity=".28"/>
+  <rect x="645" y="255" width="350" height="20" rx="10" fill="#fff" opacity=".18"/>
+  <g transform="translate(645 335)">
+    <rect width="160" height="135" rx="22" fill="#6d5dfc" opacity=".88"/>
+    <rect x="185" width="160" height="135" rx="22" fill="#008b7a" opacity=".88"/>
+    <rect y="160" width="160" height="135" rx="22" fill="#ff7043" opacity=".88"/>
+    <rect x="185" y="160" width="160" height="135" rx="22" fill="#b7791f" opacity=".88"/>
+  </g>
+</svg>

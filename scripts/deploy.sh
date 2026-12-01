@@ -43,6 +43,7 @@ WALLET1_MIGRATION_PENDING=false
 LEGACY_LEASE_GUARD_PENDING=false
 LEGACY_LEASE_EXTENSION_CUTOFF="0118_external_import_queue_integrity.sql"
 LEGACY_LEASE_GUARD_MIGRATION="0119_legacy_import_processing_lease_guards.sql"
+LEGACY_LEASE_POST_GUARD_CUTOFF="0120_marketing_landing_page_stage_a.sql"
 
 echo "=== MeiGallery 部署 (环境: $ENV, 范围: $SCOPE) ==="
 
@@ -109,7 +110,7 @@ if [ "$RUN_API" = "true" ]; then
   if [[ "$UNAPPLIED_MIGRATIONS" == *"$LEGACY_LEASE_GUARD_MIGRATION"* ]]; then
     LEGACY_LEASE_GUARD_PENDING=true
     LATEST_LOCAL_MIGRATION="$(find packages/api/migrations -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' -exec basename {} \; | sort | tail -n 1)"
-    if [ "$LATEST_LOCAL_MIGRATION" != "$LEGACY_LEASE_GUARD_MIGRATION" ]; then
+    if [ "$LATEST_LOCAL_MIGRATION" != "$LEGACY_LEASE_POST_GUARD_CUTOFF" ]; then
       echo "错误: 租约收缩 migration 后存在新的未编排 migration；必须先补充显式发布顺序。"
       exit 1
     fi
@@ -170,11 +171,11 @@ if [ "$RUN_API" = "true" ]; then
   fi
 
   if [ "$LEGACY_LEASE_GUARD_PENDING" = "true" ]; then
-    echo "[API] 兼容运行时已激活，单独应用租约收缩 migration..."
+    echo "[API] 兼容运行时已激活，依次应用租约收缩与已编排 expand migration..."
     node scripts/apply-staged-d1-migrations.mjs \
       --environment="$ENV" \
       --confirm-database="$D1_DB" \
-      --through="$LEGACY_LEASE_GUARD_MIGRATION" \
+      --through="$LEGACY_LEASE_POST_GUARD_CUTOFF" \
       --apply
   fi
 fi

@@ -140,3 +140,10 @@ export const ATTRIBUTION_LIMITS = {
 
 export { CONTACT_PLATFORMS, CONTACT_PLATFORM_KEYS, canGenerateContactLink, generateContactLink } from './contact-platforms'
 export type { ContactPlatformConfig } from './contact-platforms'
+export {
+  MARKETING_BLUEPRINTS,
+  MARKETING_TEMPLATE_CATALOG,
+  MARKETING_TEMPLATE_CATALOG_STATS,
+  getMarketingBlueprint,
+  getMarketingTemplate,
+} from './marketing-template-catalog'

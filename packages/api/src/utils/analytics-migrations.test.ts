@@ -8,17 +8,17 @@ async function readMigration(name: string) {
 }
 
 describe('数据库迁移契约', () => {
-  it('migration 索引从 0001 到 0119 连续且编号唯一', async () => {
+  it('migration 索引从 0001 到 0120 连续且编号唯一', async () => {
     const names = (await readdir(MIGRATION_DIR))
       .filter(name => /^\d{4}_.+\.sql$/.test(name))
       .sort()
     const indexes = names.map(name => Number(name.slice(0, 4)))
 
-    expect(indexes).toEqual(Array.from({ length: 119 }, (_, index) => index + 1))
+    expect(indexes).toEqual(Array.from({ length: 120 }, (_, index) => index + 1))
     expect(new Set(indexes).size).toBe(indexes.length)
   })
 
-  it('0117 只预约序号，租约收缩约束只能由末尾 0119 建立', async () => {
+  it('0117 只预约序号，租约收缩约束由独立 0119 建立', async () => {
     const reservation = await readMigration('0117_legacy_import_processing_lease_guard_reservation.sql')
     const guard = await readMigration('0119_legacy_import_processing_lease_guards.sql')
 
@@ -27,6 +27,25 @@ describe('数据库迁移契约', () => {
     expect(guard).toContain('CREATE TRIGGER IF NOT EXISTS import_jobs_legacy_processing_lease_insert_guard')
     expect(guard).toContain('CREATE TRIGGER IF NOT EXISTS import_jobs_legacy_processing_lease_update_guard')
     expect(guard).toContain("RAISE(ABORT, 'legacy import processing lease invalid')")
+  })
+
+  it('0120 只扩展营销页面空表与不可变约束，不预置模板或生产页面', async () => {
+    const sql = await readMigration('0120_marketing_landing_page_stage_a.sql')
+
+    for (const table of [
+      'marketing_workspaces',
+      'marketing_workspace_members',
+      'marketing_template_categories',
+      'marketing_templates',
+      'marketing_template_versions',
+      'marketing_landing_pages',
+      'marketing_landing_page_versions',
+      'marketing_publish_jobs',
+      'marketing_write_requests',
+    ]) expect(sql).toContain(`CREATE TABLE ${table}`)
+    expect(sql).toContain('trg_marketing_page_versions_frozen_update')
+    expect(sql).toContain('trg_marketing_landing_pages_active_pointer_guard')
+    expect(sql).not.toMatch(/INSERT\s+INTO\s+marketing_(?:templates|landing_pages|workspaces)/iu)
   })
 
   it('0072 只建立默认关闭的平台话题结构，不写入账号、grant 或会话数据', async () => {

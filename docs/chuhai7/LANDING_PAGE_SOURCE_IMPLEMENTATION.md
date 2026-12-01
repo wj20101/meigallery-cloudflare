@@ -1,16 +1,22 @@
 # 落地页模板运行时源码实施记录
 
-> 文档状态：`Reference Runtime v0.1`
+> 文档状态：`Production Integration Stage A v0.2`
 >
 > 实施日期：2026-08-30
 >
-> 源码位置：`prototypes/chuhai7-template-runtime/`
+> 源码位置：`packages/shared`、`packages/api`、`packages/web`；参考原型保留于 `prototypes/chuhai7-template-runtime/`
 >
 > 适用范围：63 个研究模板、12 类原创蓝图、统一组件运行时和双端预览
 
 ## 1. 实施结论
 
-已经形成一套可运行、可构建、可测试的独立前端源码原型，而不再只有研究文档或截图：
+2026-12-01 已修复草稿与公开版本隔离。公开标题、正文和时间取自同一冻结版本，网站代理支持条件请求。复制请求按用户操作复用幂等键，D1 在同一事务里登记结果、创建草稿及记录审计，并在后续复制时分批回收过期键。
+
+使用两份实际 Worker 构建包在本地验证，保存新草稿后网站仍返回原公开响应，重复读取得到带相同 ETag 和缓存策略的无正文 304。Chromium 表单测试确认，相同内容重试使用同一键，改标题再次提交会生成新键。
+
+第三次复核修复了编辑和列表行为。保存响应只确认提交时的文档，等待期间的修改可以接着保存。模板复制仅使用有写权限的活动工作区，列表读取失败后可以重试。草稿列表按更新时间和 ID 翻页，只读取摘要，过时请求的结果不会覆盖当前筛选。
+
+已经从可运行参考原型推进到正式 monorepo 的 Stage A 控制面源码，而不再只有研究文档、截图或独立 React 演示：
 
 - 63/63 个“全部模板”研究条目均进入模板目录；
 - 63 个模板编号和 63 个预览编号均唯一；
@@ -19,10 +25,29 @@
 - `mobile_column` 与 `responsive_full` 均有真实 Web/移动渲染；
 - 公开来源只保留模板编号、预览编号、结构信号和 12 位源码哈希前缀，不保存或分发目标站页面源码；
 - 页面品牌、文案、图片、人员、商品、评价、渠道和合规规则全部为我方原创示例。
+- 63 项目录已通过 Hono 管理 API 和 Nuxt 后台完整呈现，支持 Web/移动端同文档预览与 JSON 配置源码查看；
+- D1 空表、工作区权限、草稿版本、幂等复制、乐观锁保存和审计写入已进入正式代码；
+- 公开渲染、发布和所有外部副作用继续由 feature flag 关闭。
 
 该版本证明“同类功能可以自行建设”，但不声称取得目标站私有后端、专有数据、广告审核经验、域名信誉、客户数据或模板版权。
 
 ## 2. 源码交付物
+
+### 2.1 正式 monorepo Stage A
+
+| 路径 | 职责 |
+| --- | --- |
+| `packages/shared/src/types/marketing-landing-page.ts` | 37 类组件、页面文档、链接目标、模板 manifest 和结构/发布校验 |
+| `packages/shared/src/constants/marketing-template-catalog.ts` | 63 项 clean-room 目录、12 蓝图、原创主题/文案/组件配置 |
+| `packages/api/migrations/0120_marketing_landing_page_stage_a.sql` | 9 张空表、索引、不可变版本和页面指针约束 |
+| `packages/api/src/services/marketing-landing-pages.ts` | 目录、工作区、复制、草稿读取/保存、公开冻结版本读取服务 |
+| `packages/api/src/routes/marketing.ts` | admin+ 管理 API、512 KiB 有界 JSON 读取和默认关闭的公开 API |
+| `packages/web/app/components/marketing/MarketingLandingPageRenderer.vue` | Nuxt 统一安全响应式渲染器，不使用 `v-html` |
+| `packages/web/app/pages/admin/marketing/templates/index.vue` | 63 项全量模板库、筛选、双端预览、源码和复制入口 |
+| `packages/web/app/pages/admin/marketing/pages/` | 草稿列表、设置、revision 保存、源码和校验工作台 |
+| `packages/web/public/marketing-assets/` | 四张原创 SVG 主视觉 |
+
+### 2.2 保留的独立参考原型
 
 | 路径 | 职责 |
 | --- | --- |
@@ -129,7 +154,7 @@
 
 ## 7. 原创资产与复制边界
 
-四张主视觉分别覆盖商品咨询、创作者资料、招聘团队和企业/艺术空间，均为本项目生成的原创位图。源码中明确禁止：
+四张主视觉分别覆盖商品咨询、创作者资料、招聘团队和企业/艺术空间，均为本项目独立制作的原创 SVG 插图。源码中明确禁止：
 
 - 把目标站截图切片当作模板素材；
 - 下载并打包目标站图片、视频、字体或 Logo；
@@ -139,6 +164,15 @@
 - 建设广告审核规避能力。
 
 ## 8. 验证结果
+
+### Stage A 正式接入验证
+
+- Shared 21/21：63/12/37 覆盖、蓝图精确数量、文档校验、危险链接、外部媒体、CSS token 注入、超深 JSON 和任意 HTML/事件属性拒绝测试通过；
+- API 1,107/1,107：模板目录、D1 工作区、幂等复制、revision 冲突、审计、production 默认关闭和 migration 序列测试通过；
+- Web 305/305：63 个模板全部由 Vue 渲染器实际挂载，组件数量逐项一致；表单、问卷、声明门和概率互动均通过无网络副作用测试；
+- D1：`0120` 已在隔离本地数据库执行 21 条语句成功，确认 9 张表与 6 个触发器；
+- 完整迁移链仍在既有 `0103` 对已删除 `analytics_conversion_actions` 的引用处中断，该问题早于 `0120` 且须独立处理；
+- 脚本 72/72、ESLint 零警告、API TypeScript、Shared TypeScript、Nuxt/Vue TypeScript 与 Nuxt Cloudflare Worker 生产构建通过。
 
 ### 自动测试
 
@@ -171,11 +205,11 @@
 
 ## 9. 当前边界
 
-该版本是独立参考运行时，不是生产落地页平台，尚未包含：
+Stage A 已进入正式仓库，但仍不是可公开投放的完整生产落地页平台，尚未包含：
 
-- D1 页面、模板、版本、表单和发布数据持久化；
-- Nuxt 管理端顺序式编辑器；
-- Hono 发布、审批、回滚、审计和权限 API；
+- 经过治理表审批并固化的生产模板版本；
+- 完整顺序式组件增删、拖拽、属性面板和多人编辑器；
+- Hono 发布、审批、回滚和发布任务执行 API；
 - R2/Stream 资产上传、处理、签名访问和发布截图；
 - Queues 发布编译、Webhook 投递和截图任务；
 - Analytics Engine 聚合和正式归因接入；
@@ -184,11 +218,12 @@
 
 ## 10. 正式接入建议
 
-1. 把 `contracts.js` 转换为 `packages/shared` 的 TypeScript 类型与 Schema；
-2. 把注册表拆成 Nuxt 公共渲染器与后台属性面板；
-3. 在 Hono 中实现模板复制、草稿版本、审批、发布和回滚；
-4. 使用 D1 保存权威文档，R2 保存版本化产物，Queues 处理发布编译；
-5. 由服务端验证受保护操作，并把所有后台修改写入审计日志；
-6. 继续复用 `packages/api` 和 `attribution_conversion_facts` 唯一归因事实入口；
-7. 对 63 个原创配置自动生成 Web/移动截图并进入发布门禁；
-8. 高风险蓝图保持默认关闭，只有在产品、法务、合规和安全批准后才能进入生产。
+1. `[已完成 Stage A]` 把参考合同转换为 `packages/shared` 的 TypeScript 页面文档、组件和校验合同；
+2. `[已完成 Stage A]` 建立 Nuxt 安全渲染器、63 项后台模板库和草稿工作台；
+3. `[已完成 Stage A]` 在 Hono 中实现工作区、模板复制、草稿版本、乐观锁、权限和审计 API；
+4. `[下一阶段]` 先修复既有完整 migration 链阻断，再按部署编排执行 `0119` 与 `0120`，不得直接远端跳号；
+5. `[下一阶段]` 使用 R2 保存版本化产物、Queues 处理发布编译，完成审批、冻结版本、激活和回滚；
+6. 由服务端验证受保护操作，并把所有后台修改写入审计日志；
+7. 继续复用 `packages/api` 和 `attribution_conversion_facts` 唯一归因事实入口；
+8. 对 63 个原创配置自动生成 Web/移动截图并进入发布门禁；
+9. 高风险蓝图保持默认关闭，只有在产品、法务、合规和安全批准后才能进入生产。
