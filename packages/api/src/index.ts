@@ -49,6 +49,7 @@ export type Bindings = {
   EMAIL: SendEmail
   SITE_URL?: string
   CORS_ORIGIN?: string
+  IMAGE_RESIZING_ORIGIN?: string
   IMAGE_RESIZING_ENABLED: string // "true" | "false"
   IMPORT_TOKEN_DAILY_LIMIT?: string
   TELEGRAM_BOT_TOKEN_OPS_GALLERY_BOT?: string

@@ -88,6 +88,7 @@ CORS_ORIGIN = "https://616618.xyz,https://www.616618.xyz"
 EMAIL_FROM = "noreply@616618.xyz"
 SITE_URL = "https://616618.xyz"
 IMAGE_RESIZING_ENABLED = "true"
+IMAGE_RESIZING_ORIGIN = "https://api.616618.xyz"
 IMPORT_TOKEN_DAILY_LIMIT = "100"
 
 [observability]
@@ -129,6 +130,7 @@ CORS_ORIGIN = ""
 EMAIL_FROM = "noreply@616618.xyz"
 SITE_URL = ""
 IMAGE_RESIZING_ENABLED = "false"
+IMAGE_RESIZING_ORIGIN = "https://meigallery-api-dev.wajie.workers.dev"
 IMPORT_TOKEN_DAILY_LIMIT = "100"
 
 # 敏感变量需通过 wrangler secret put 设置：
