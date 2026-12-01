@@ -24,6 +24,16 @@ const { data: workspaceResult, error: workspaceError, refresh: refreshWorkspaces
 const templates = computed(() => templateResult.value?.data ?? [])
 const meta = computed(() => metaResult.value?.data ?? null)
 const workspaces = computed(() => workspaceResult.value?.data ?? [])
+const writableWorkspaces = computed(() => workspaces.value.filter(workspace =>
+  workspace.status === 'active' && (workspace.permissionSet === 'owner' || workspace.permissionSet === 'operator'),
+))
+const selectedWorkspaceId = ref('')
+const selectedWorkspace = computed(() => writableWorkspaces.value.find(item => item.id === selectedWorkspaceId.value))
+watch(writableWorkspaces, (items) => {
+  if (!items.some(item => item.id === selectedWorkspaceId.value)) {
+    selectedWorkspaceId.value = items[0]?.id ?? ''
+  }
+}, { immediate: true, flush: 'sync' })
 const search = ref('')
 const blueprintFilter = ref('')
 const layoutFilter = ref('')
@@ -38,7 +48,6 @@ const copyTitle = ref('')
 const copySlug = ref('')
 const copying = ref(false)
 let copyAttempt: { intent: string; key: string } | undefined
-let lastLoadedCatalogId = ''
 
 const filteredTemplates = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('zh-CN')
@@ -74,25 +83,29 @@ watch(templates, (items) => {
   }
 }, { immediate: true })
 
-watch(selectedCatalogId, async (catalogId) => {
-  if (!catalogId || catalogId === lastLoadedCatalogId) return
-  detailLoading.value = true
+watch(selectedCatalogId, async (catalogId, _, onCleanup) => {
+  let current = true
+  onCleanup(() => { current = false })
   detailError.value = ''
+  if (!catalogId || selectedTemplate.value?.catalogId === catalogId) {
+    detailLoading.value = false
+    return
+  }
+  detailLoading.value = true
   try {
     const result = await marketing.getTemplate(catalogId)
-    if (selectedCatalogId.value !== catalogId) return
+    if (!current) return
     selectedTemplate.value = result.data
-    lastLoadedCatalogId = catalogId
     copyTitle.value = result.data.name
     copySlug.value = createMarketingSlug(result.data.slug)
   }
   catch (error) {
-    if (selectedCatalogId.value !== catalogId) return
+    if (!current) return
     selectedTemplate.value = null
     detailError.value = resolveApiErrorMessage(error, '模板详情加载失败')
   }
   finally {
-    if (selectedCatalogId.value === catalogId) detailLoading.value = false
+    if (current) detailLoading.value = false
   }
 }, { immediate: true })
 
@@ -119,14 +132,16 @@ function riskClass(risk: string): string {
 }
 
 async function ensureWorkspace() {
-  const existing = workspaces.value.find(workspace => workspace.status === 'active')
-  if (existing) return existing
+  if (workspaceError.value || !selectedWorkspace.value) await refreshWorkspaces()
+  if (workspaceError.value || !workspaceResult.value) throw new Error('工作区读取失败，请重试')
+  if (selectedWorkspace.value) return selectedWorkspace.value
+  if (workspaces.value.length) throw new Error('当前没有可写的活动工作区')
   const created = await marketing.createWorkspace({
     name: '营销落地页工作区',
     timezone: 'Asia/Shanghai',
     defaultLocale: 'zh-CN',
   })
-  await refreshWorkspaces().catch(() => undefined)
+  workspaceResult.value = { data: [created.data] }
   return created.data
 }
 
@@ -242,7 +257,15 @@ async function retryCatalog(): Promise<void> {
             <div><h3 class="font-semibold text-gray-950">复制为可编辑草稿</h3><p class="mt-1 text-xs leading-5 text-gray-500">首次复制会创建管理员专属工作区。写操作使用幂等键并写入审计日志。</p></div>
             <div class="grid gap-3 md:grid-cols-2"><label><span class="mb-1 block text-xs font-medium text-gray-600">页面标题</span><input v-model.trim="copyTitle" required maxlength="120" class="min-h-10 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" /></label><label><span class="mb-1 block text-xs font-medium text-gray-600">页面短码</span><input v-model.trim="copySlug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="80" class="min-h-10 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm" /></label></div>
             <div v-if="workspaceError" class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">工作区读取失败；复制时会再次尝试：{{ resolveApiErrorMessage(workspaceError, '未知错误') }}</div>
-            <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-gray-500">当前工作区：{{ workspaces[0]?.name ?? '尚未创建' }}</p><button :disabled="copying" class="min-h-10 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">{{ copying ? '正在创建草稿…' : '复制为草稿' }}</button></div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label v-if="writableWorkspaces.length > 1" class="text-xs text-gray-600">目标工作区
+                <select v-model="selectedWorkspaceId" :disabled="copying" class="ml-2 min-h-10 rounded-lg border border-gray-300 px-2 text-sm">
+                  <option v-for="workspace in writableWorkspaces" :key="workspace.id" :value="workspace.id">{{ workspace.name }}</option>
+                </select>
+              </label>
+              <p v-else-if="!workspaceError" class="text-xs text-gray-500">{{ selectedWorkspace?.name ?? (workspaces.length ? '没有可写的活动工作区' : '首次复制时创建工作区') }}</p>
+              <button :disabled="copying" class="min-h-10 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">{{ copying ? '正在创建草稿…' : '复制为草稿' }}</button>
+            </div>
           </form>
         </template>
       </section>

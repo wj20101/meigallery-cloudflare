@@ -99,8 +99,8 @@ export function useMarketingLandingPages() {
       `${MARKETING_ADMIN_BASE}/templates/${encodeURIComponent(catalogId)}/copy`,
       { method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } },
     ),
-    listPages: (query: { workspaceId: string; status?: string; query?: string }) =>
-      api<{ data: MarketingPageSummary[] }>(`${MARKETING_ADMIN_BASE}/pages`, { query }),
+    listPages: (query: { workspaceId: string; status?: string; query?: string; cursor?: string }) =>
+      api<{ data: MarketingPageSummary[]; meta: { nextCursor: string | null } }>(`${MARKETING_ADMIN_BASE}/pages`, { query }),
     getPage: (pageId: string) =>
       api<{ data: MarketingPageDetail }>(`${MARKETING_ADMIN_BASE}/pages/${encodeURIComponent(pageId)}`),
     saveDraft: (

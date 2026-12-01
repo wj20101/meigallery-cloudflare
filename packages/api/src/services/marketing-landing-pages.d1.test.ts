@@ -130,7 +130,7 @@ describe('营销落地页 D1 控制面', () => {
     expect(detail.title).toBe('合作申请页第二版')
     expect(detail.document.settings.title).toBe('合作申请页第二版')
     await expect(listMarketingPages(db, 1, { workspaceId: workspace.id, query: '第二版' }))
-      .resolves.toEqual([expect.objectContaining({ id: created.page.id, revision: 2 })])
+      .resolves.toEqual({ data: [expect.objectContaining({ id: created.page.id, revision: 2 })], meta: { nextCursor: null } })
     await expect(saveMarketingPageDraft(db, 1, created.page.id, {
       baseRevision: 1,
       document,
@@ -143,6 +143,27 @@ describe('营销落地页 D1 控制面', () => {
     `).bind(created.page.id).first<{ count: number }>()
     expect(saveAudits?.count).toBe(1)
   })
+  it('跨同一更新时间分页时保留顺序、筛选和最后一页', async () => {
+    const workspace = await createMarketingWorkspace(db, 1, { name: '分页工作区' })
+    const ids: string[] = []
+    for (const slug of ['page-one', 'page-two', 'page-three', 'other']) {
+      const { page } = await copyMarketingTemplateToDraft(db, 1, {
+        workspaceId: workspace.id, catalogId: 'mkt_tpl_01', title: slug, slug, idempotencyKey: 'test-copy-' + slug,
+      })
+      if (slug !== 'other') ids.push(page.id)
+    }
+    await db.prepare("UPDATE marketing_landing_pages SET updated_at = '2026-12-01 12:00:00'").run()
+    const filter = { workspaceId: workspace.id, query: 'page-', pageSize: '2' }
+    const first = await listMarketingPages(db, 1, filter)
+    expect(first.data).toHaveLength(2)
+    expect(first.meta.nextCursor).toBeTruthy()
+    const second = await listMarketingPages(db, 1, { ...filter, cursor: first.meta.nextCursor! })
+    expect(second.meta.nextCursor).toBeNull()
+    expect([...first.data, ...second.data].map(page => page.id)).toEqual(ids.sort())
+    await expect(listMarketingPages(db, 1, { ...filter, cursor: '损坏' }))
+      .rejects.toMatchObject({ status: 400, code: 'PAGE_CURSOR_INVALID' })
+  })
+
   it('并发重试只创建一份草稿和审计，到期的键可用于新的短码', async () => {
     const workspace = await createMarketingWorkspace(db, 1, { name: '复制重试测试' })
     const input = { workspaceId: workspace.id, catalogId: 'mkt_tpl_01', title: '测试页', slug: 'sample', idempotencyKey: 'same-intent-key' }

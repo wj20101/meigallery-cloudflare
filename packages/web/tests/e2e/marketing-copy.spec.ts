@@ -14,7 +14,7 @@ test('模板复制失败后重试复用幂等键，修改表单后发起新操�
       return route.fulfill({ status: 503, json: { message: '模拟复制响应中断' } })
     }
     if (path.endsWith('/catalog-meta')) return route.fulfill({ json: { data: { stats: MARKETING_TEMPLATE_CATALOG_STATS, blueprints: MARKETING_BLUEPRINTS } } })
-    if (path.endsWith('/workspaces')) return route.fulfill({ json: { data: [{ id: 'workspace', name: '测试工作区', status: 'active' }] } })
+    if (path.endsWith('/workspaces')) return route.fulfill({ json: { data: [{ id: 'workspace', name: '测试工作区', status: 'active', permissionSet: 'owner' }] } })
     if (path.endsWith('/templates')) return route.fulfill({ json: { data: [{ ...template, sourceSignals: [] }] } })
     return route.fulfill({ json: { data: template } })
   })

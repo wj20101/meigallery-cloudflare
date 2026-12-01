@@ -101,25 +101,28 @@ interface WorkspaceRow {
   updated_at: string
 }
 
-interface PageRow {
+interface PageSummaryRow {
   id: string
   public_id: string
   workspace_id: string
   title: string
   slug: string
-  internal_note: string
   status: string
   source_template_catalog_id: string | null
   source_template_version: number | null
+  revision: number
+  created_at: string
+  updated_at: string
+}
+
+interface PageRow extends PageSummaryRow {
+  internal_note: string
   draft_version_id: string
   version_number: number
-  revision: number
   content_json: string
   content_sha256: string
   validation_status: string
   policy_status: string
-  created_at: string
-  updated_at: string
 }
 
 interface IdempotencyRow {
@@ -391,14 +394,22 @@ export async function copyMarketingTemplateToDraft(
 export async function listMarketingPages(
   db: D1Database,
   actorId: number,
-  input: { workspaceId: string; status?: string | null; query?: string | null },
-): Promise<MarketingPageSummary[]> {
+  input: { workspaceId: string; status?: string | null; query?: string | null; cursor?: string; pageSize?: string },
+) {
   const workspaceId = requireResourceId(input.workspaceId, '工作区')
   await requireWorkspacePermission(db, workspaceId, actorId, ['owner', 'operator', 'analyst', 'reviewer'])
   const status = normalizeOptionalText(input.status, 30)
   const query = normalizeOptionalText(input.query, 120)
+  const pageSize = parsePositiveInteger(input.pageSize, 1, 100, 100)
   const conditions = ['page.workspace_id = ?']
   const bindings: unknown[] = [workspaceId]
+  if (input.cursor !== undefined) {
+    const cursor = /^([^|]{1,64})\|([A-Za-z0-9][A-Za-z0-9_-]{0,127})$/u.exec(input.cursor)
+    if (!cursor) throw new MarketingServiceError(400, 'PAGE_CURSOR_INVALID', '页面列表游标无效')
+    const [, updatedAt, id] = cursor
+    conditions.push('page.updated_at <= ? AND (page.updated_at < ? OR page.id > ?)')
+    bindings.push(updatedAt, updatedAt, id)
+  }
   if (status) {
     conditions.push('page.status = ?')
     bindings.push(status)
@@ -410,18 +421,18 @@ export async function listMarketingPages(
   }
   const result = await db.prepare(`
     SELECT page.id, page.public_id, page.workspace_id, page.title, page.slug,
-           page.internal_note, page.status, page.source_template_catalog_id,
-           page.source_template_version, page.draft_version_id,
-           version.version_number, version.revision, version.content_json,
-           version.content_sha256, version.validation_status, version.policy_status,
-           page.created_at, page.updated_at
+           page.status, page.source_template_catalog_id, page.source_template_version,
+           version.revision, page.created_at, page.updated_at
     FROM marketing_landing_pages page
     JOIN marketing_landing_page_versions version ON version.id = page.draft_version_id
     WHERE ${conditions.join(' AND ')}
     ORDER BY page.updated_at DESC, page.id
-    LIMIT 100
-  `).bind(...bindings).all<PageRow>()
-  return result.results.map(serializePageSummary)
+    LIMIT ?
+  `).bind(...bindings, pageSize + 1).all<PageSummaryRow>()
+  const data = result.results.slice(0, pageSize).map(serializePageSummary)
+  const last = data.at(-1)
+  const nextCursor = last && result.results.length > pageSize ? `${last.updatedAt}|${last.id}` : null
+  return { data, meta: { nextCursor } }
 }
 
 export async function getMarketingPage(db: D1Database, actorId: number, pageId: string): Promise<MarketingPageDetail> {
@@ -594,7 +605,7 @@ function serializeWorkspace(row: WorkspaceRow): MarketingWorkspaceSummary {
   }
 }
 
-function serializePageSummary(row: PageRow): MarketingPageSummary {
+function serializePageSummary(row: PageSummaryRow): MarketingPageSummary {
   return {
     id: row.id,
     publicId: row.public_id,

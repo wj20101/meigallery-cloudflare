@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MarketingPageDocument, MarketingValidationResult } from '@meigallery/shared'
+import type { MarketingPageDetail } from '~/composables/useMarketingLandingPages'
 
 definePageMeta({ layout: 'admin' })
 useHead({ title: '落地页草稿工作台', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -14,7 +15,7 @@ const { data: pageResult, error, status, refresh } = await useAsyncData(
   () => marketing.getPage(pageId),
 )
 
-const page = computed(() => pageResult.value?.data ?? null)
+const page = shallowRef<MarketingPageDetail | null>(null)
 const draftDocument = ref<MarketingPageDocument | null>(null)
 const baselineSource = ref('')
 const versionNote = ref('')
@@ -28,27 +29,42 @@ const activePanel = ref<'content' | 'source' | 'validation'>('content')
 const sourceJson = computed(() => draftDocument.value ? JSON.stringify(draftDocument.value, null, 2) : '')
 const dirty = computed(() => Boolean(draftDocument.value) && sourceJson.value !== baselineSource.value)
 
-watch(page, (value) => {
-  if (!value) return
-  const cloned = structuredClone(value.document)
-  draftDocument.value = cloned
-  baselineSource.value = JSON.stringify(cloned, null, 2)
-  versionNote.value = ''
-  validation.value = null
+watch(pageResult, (result) => {
+  if (!result) return
+  if (page.value?.id === result.data.id
+    && (result.data.revision <= page.value.revision || dirty.value || saving.value)) return
+  page.value = result.data
+  resetDraft()
 }, { immediate: true })
 
+watch(sourceJson, () => { validation.value = null }, { flush: 'sync' })
+
 async function saveDraft(): Promise<void> {
-  if (!page.value || !draftDocument.value) return
+  if (saving.value || !page.value || !draftDocument.value) return
+  const savedPage = page.value
+  const document = structuredClone(toRaw(draftDocument.value))
+  const note = versionNote.value
   saving.value = true
   try {
-    const result = await marketing.saveDraft(page.value.id, {
-      baseRevision: page.value.revision,
-      document: draftDocument.value,
-      versionNote: versionNote.value.trim() || undefined,
+    const { data } = await marketing.saveDraft(savedPage.id, {
+      baseRevision: savedPage.revision,
+      document,
+      versionNote: note.trim() || undefined,
     })
-    validation.value = result.data.validation
-    toast.add({ title: `草稿已保存为 revision ${result.data.revision}`, color: 'success' })
-    await refresh()
+    page.value = {
+      ...savedPage,
+      title: document.settings.title,
+      document,
+      revision: data.revision,
+      contentSha256: data.contentSha256,
+      validationStatus: data.validation.valid ? 'valid' : 'invalid',
+      policyStatus: data.validation.publishable ? 'passed' : 'review_required',
+    }
+    pageResult.value = { data: page.value }
+    baselineSource.value = JSON.stringify(document, null, 2)
+    if (versionNote.value === note) versionNote.value = ''
+    validation.value = dirty.value ? null : data.validation
+    toast.add({ title: `草稿已保存为第 ${data.revision} 版`, color: 'success' })
   }
   catch (saveError) {
     toast.add({ title: resolveApiErrorMessage(saveError, '草稿保存失败；如发生版本冲突，请刷新页面。'), color: 'error' })
@@ -59,13 +75,14 @@ async function saveDraft(): Promise<void> {
 }
 
 async function validateDocument(mode: 'draft' | 'publish'): Promise<void> {
-  if (!page.value || !draftDocument.value) return
+  if (validating.value || !page.value || !draftDocument.value) return
+  const submittedSource = sourceJson.value
   validating.value = true
   validationMode.value = mode
   activePanel.value = 'validation'
   try {
     const result = await marketing.validatePage(page.value.id, { document: draftDocument.value, mode })
-    validation.value = result.data
+    if (sourceJson.value === submittedSource) validation.value = result.data
   }
   catch (validationError) {
     toast.add({ title: resolveApiErrorMessage(validationError, '页面校验失败'), color: 'error' })
@@ -77,9 +94,10 @@ async function validateDocument(mode: 'draft' | 'publish'): Promise<void> {
 
 function resetDraft(): void {
   if (!page.value) return
-  const cloned = structuredClone(page.value.document)
+  const cloned = structuredClone(toRaw(page.value.document))
   draftDocument.value = cloned
   baselineSource.value = JSON.stringify(cloned, null, 2)
+  versionNote.value = ''
   validation.value = null
 }
 

@@ -84,12 +84,14 @@ adminMarketingRoutes.post('/templates/:catalogId/copy', (c) => withMarketingErro
 adminMarketingRoutes.get('/pages', (c) => withMarketingError(c, async () => {
   const actorId = requireActorId(c)
   const workspaceId = c.req.query('workspaceId') ?? ''
-  const data = await listMarketingPages(c.env.DB, actorId, {
+  const result = await listMarketingPages(c.env.DB, actorId, {
     workspaceId,
     status: c.req.query('status'),
     query: c.req.query('query'),
+    cursor: c.req.query('cursor'),
+    pageSize: c.req.query('pageSize'),
   })
-  return c.json({ data })
+  return c.json(result)
 }))
 
 adminMarketingRoutes.get('/pages/:pageId', (c) => withMarketingError(c, async () => {
