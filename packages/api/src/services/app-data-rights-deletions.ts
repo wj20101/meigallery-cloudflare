@@ -20,6 +20,13 @@ const MAX_QUEUE_ATTEMPTS = 5
 const LEASE_TTL_MS = 2 * 60_000
 const RECOVERY_LIMIT = 100
 
+// 兼容早期仅在注册去重键中保留账号编号的事实。
+const NAMED_ATTRIBUTION_FACT = `? IN (
+  CAST(json_extract(analytics_dimensions_json, '$.userId') AS INTEGER),
+  CASE WHEN canonical_event = 'CompleteRegistration' AND dedupe_key GLOB 'complete_registration:user:[0-9]*'
+    THEN CAST(substr(dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
+)`
+
 export type AppDataRightsDeletionQueueMessage = {
   schemaVersion: 1
   kind: typeof DELETION_MESSAGE_KIND
@@ -1175,7 +1182,7 @@ async function measureDeletionHandlerItems(
         'SELECT COUNT(*) FROM analytics_page_summaries WHERE user_id = ?',
         'SELECT COUNT(*) FROM analytics_session_summaries WHERE user_id = ?',
         'SELECT COUNT(*) FROM analytics_events WHERE user_id = ?',
-        'SELECT COUNT(*) FROM analytics_conversion_actions WHERE user_id = ?',
+        `SELECT COUNT(*) FROM attribution_conversion_facts WHERE ${NAMED_ATTRIBUTION_FACT}`,
         'SELECT COUNT(*) FROM invite_registrations WHERE invited_user_id = ?',
         'SELECT COUNT(*) FROM invite_codes WHERE inviter_user_id = ?',
       ])
@@ -1358,14 +1365,21 @@ async function purgeAccountPreferences(db: D1Database, accountId: number) {
   ])
 }
 
-async function anonymizeAccountAnalytics(db: D1Database, accountId: number) {
+export async function anonymizeAccountAnalytics(db: D1Database, accountId: number) {
   await db.batch([
     db.prepare('UPDATE analytics_events SET user_id = NULL WHERE user_id = ?').bind(accountId),
     db.prepare('UPDATE analytics_page_summaries SET user_id = NULL WHERE user_id = ?').bind(accountId),
     db.prepare('UPDATE analytics_session_summaries SET user_id = NULL WHERE user_id = ?').bind(accountId),
     db.prepare('UPDATE analytics_sessions SET user_id = NULL WHERE user_id = ?').bind(accountId),
     db.prepare('UPDATE analytics_visitors SET user_id = NULL WHERE user_id = ?').bind(accountId),
-    db.prepare('UPDATE analytics_conversion_actions SET user_id = NULL WHERE user_id = ?').bind(accountId),
+    db.prepare(`
+      UPDATE attribution_conversion_facts
+      SET dedupe_key = 'anonymized:' || id,
+          analytics_dimensions_json = CASE WHEN canonical_event = 'CompleteRegistration'
+            THEN json_remove(analytics_dimensions_json, '$.userId', '$.visitorId', '$.sessionId', '$.actionTarget')
+            ELSE json_remove(analytics_dimensions_json, '$.userId', '$.visitorId', '$.sessionId') END
+      WHERE ${NAMED_ATTRIBUTION_FACT}
+    `).bind(accountId),
     db.prepare('DELETE FROM invite_registrations WHERE invited_user_id = ?').bind(accountId),
     db.prepare('UPDATE invite_codes SET inviter_user_id = NULL WHERE inviter_user_id = ?').bind(accountId),
   ])

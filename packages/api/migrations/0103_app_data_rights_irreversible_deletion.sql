@@ -799,20 +799,29 @@ BEGIN
 END;
 
 CREATE TRIGGER app_data_rights_deletion_suppress_analytics_conversion_insert
-BEFORE INSERT ON analytics_conversion_actions
-WHEN NEW.user_id IS NOT NULL AND EXISTS (
+BEFORE INSERT ON attribution_conversion_facts
+WHEN EXISTS (
   SELECT 1 FROM app_account_security security
-  WHERE security.account_id = NEW.user_id AND security.status = 'deletion_pending'
+  WHERE security.status = 'deletion_pending' AND security.account_id IN (
+    CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER),
+    CASE WHEN NEW.canonical_event = 'CompleteRegistration' AND NEW.dedupe_key GLOB 'complete_registration:user:[0-9]*'
+      THEN CAST(substr(NEW.dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
+  )
 )
 BEGIN
-  SELECT RAISE(IGNORE);
+  -- 事实及其投递同批提交，必须一起撤销，避免发放没有对应事实的回传指令。
+  SELECT RAISE(ABORT, 'ATTRIBUTION_ACCOUNT_DELETION_PENDING');
 END;
 
 CREATE TRIGGER app_data_rights_deletion_suppress_analytics_conversion_update
-BEFORE UPDATE ON analytics_conversion_actions
-WHEN NEW.user_id IS NOT NULL AND EXISTS (
+BEFORE UPDATE OF analytics_dimensions_json, dedupe_key, canonical_event ON attribution_conversion_facts
+WHEN EXISTS (
   SELECT 1 FROM app_account_security security
-  WHERE security.account_id = NEW.user_id AND security.status = 'deletion_pending'
+  WHERE security.status = 'deletion_pending' AND security.account_id IN (
+    CAST(json_extract(NEW.analytics_dimensions_json, '$.userId') AS INTEGER),
+    CASE WHEN NEW.canonical_event = 'CompleteRegistration' AND NEW.dedupe_key GLOB 'complete_registration:user:[0-9]*'
+      THEN CAST(substr(NEW.dedupe_key, length('complete_registration:user:') + 1) AS INTEGER) END
+  )
 )
 BEGIN
   SELECT RAISE(IGNORE);

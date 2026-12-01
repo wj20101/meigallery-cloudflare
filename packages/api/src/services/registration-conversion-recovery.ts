@@ -29,6 +29,11 @@ export async function recoverRegistrationConversionFacts(
     SELECT u.id, u.created_at
     FROM users u
     WHERE u.id > ?
+      AND u.status <> 'deleted'
+      AND NOT EXISTS (
+        SELECT 1 FROM app_account_security security
+        WHERE security.account_id = u.id AND security.status = 'deletion_pending'
+      )
       AND datetime(u.created_at) <= datetime(?)
       AND NOT EXISTS (
         SELECT 1
