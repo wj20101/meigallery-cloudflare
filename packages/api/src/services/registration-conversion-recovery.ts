@@ -31,11 +31,11 @@ export const REGISTRATION_RECOVERY_WINDOW_SQL = `
         SELECT 1 FROM attribution_conversion_facts
         WHERE dedupe_key = 'complete_registration:user:' || u.id AND canonical_event = 'CompleteRegistration'
       )
-      AND NOT COALESCE(u.id IN (
-        SELECT CAST(json_extract(fact.analytics_dimensions_json, '$.userId') AS INTEGER)
-        FROM attribution_conversion_facts fact
+      AND NOT EXISTS (
+        SELECT 1 FROM attribution_conversion_facts fact
         WHERE fact.canonical_event = 'CompleteRegistration' AND json_valid(fact.analytics_dimensions_json)
-      ), 0)
+          AND CAST(json_extract(fact.analytics_dimensions_json, '$.userId') AS INTEGER) = u.id
+      )
       THEN 1 ELSE 0 END AS missing
   FROM candidates u ORDER BY u.id
 `
