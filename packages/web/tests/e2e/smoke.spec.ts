@@ -210,6 +210,43 @@ test.describe('核心页面 smoke', () => {
     expect(html).not.toContain('<title>MeiGallery - 精选写真图库</title>')
   })
 
+  test('个人中心的规则入口使用后台配置并随开关隐藏', async ({ page, request, baseURL }) => {
+    await request.patch(`${apiURL}/api/admin/settings`, { data: {
+      rules_entry_enabled: 'true',
+      rules_entry_title: '浏览须知',
+      rules_page_url: '/rules?from=profile',
+      rules_page_title: '图库使用说明',
+    } })
+    await page.context().addCookies([{ name: 'mei_session', value: 'mock-session', url: baseURL!, httpOnly: true }])
+    await page.goto('/user')
+
+    const profile = page.getByRole('main')
+    const entry = profile.getByRole('link', { name: /浏览须知/ })
+    await expect(profile.getByRole('link', { name: /关于我们/ })).toHaveCount(0)
+    await expect(entry).toHaveAttribute('href', '/rules?from=profile')
+    await entry.click()
+    await expect(page).toHaveURL(/\/rules\?from=profile$/)
+    await expect(page.getByRole('heading', { level: 1, name: '图库使用说明' })).toBeVisible()
+
+    await request.patch(`${apiURL}/api/admin/settings`, { data: { rules_entry_enabled: 'false' } })
+    await page.goto('/user')
+    await expect(page.getByRole('heading', { name: '会员权益' })).toBeVisible()
+    await expect(entry).toHaveCount(0)
+  })
+
+  test('旧的关于页书签永久跳转到可直接刷新的公开规则页', async ({ page, request }) => {
+    await request.patch(`${apiURL}/api/test/auth`, { data: { authenticated: false } })
+    const redirect = await request.get('/about', { maxRedirects: 0 })
+    expect(redirect.status()).toBe(301)
+    expect(redirect.headers().location).toBe('/rules')
+
+    await page.goto('/about')
+    await expect(page).toHaveURL(/\/rules$/)
+    const response = await page.reload()
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: '入站规则' })).toBeVisible()
+  })
+
   test('编码后的中文图库链接可直接 SSR 渲染', async ({ page }) => {
     const response = await page.goto('/gallery/%E4%B8%AD%E6%96%87%E7%9B%B4%E8%BE%BE%E5%9B%BE%E5%BA%93')
 
