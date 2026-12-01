@@ -24,13 +24,13 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",
-    "@playwright/test": "^1.61.1",
-    "@vitejs/plugin-vue": "^6.0.7",
-    "@vue/test-utils": "^2.4.11",
-    "happy-dom": "^20.10.6",
+    "@playwright/test": "^1.65.1",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10",
-    "vue-tsc": "3.3.7",
+    "vitest": "^5.1.2",
+    "vue-tsc": "3.3.14",
     "wrangler": "^4.170.0"
   }
 }

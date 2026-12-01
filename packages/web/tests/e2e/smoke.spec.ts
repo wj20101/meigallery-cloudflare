@@ -182,7 +182,7 @@ test.describe('核心页面 smoke', () => {
 
   test('游客首页 SSR 与水合跳过会话请求，已登录首页只验证一次', async ({ page, request, baseURL }) => {
     await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
     const sessionRequests = async () => {
       const data = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
       return data.contextProtectedRequests.filter((item: { endpoint: string }) => item.endpoint === '/api/me')
@@ -190,11 +190,11 @@ test.describe('核心页面 smoke', () => {
     expect(await sessionRequests()).toHaveLength(0)
     await page.context().addCookies([{ name: 'mei_session', value: 'mock-session', url: baseURL!, httpOnly: true }])
     await page.reload()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
     expect(await sessionRequests()).toHaveLength(1)
   })
 
-  test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request }) => {
+  test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request, baseURL }) => {
     const response = await request.get('/')
     const html = await response.text()
 
@@ -203,7 +203,7 @@ test.describe('核心页面 smoke', () => {
     expect(html).toContain('<meta name="description" content="Playwright smoke 测试站点">')
     expect(html).toContain('<meta property="og:title" content="测试站点 OG 标题">')
     expect(html).toContain('<meta property="og:description" content="测试站点 OG 描述">')
-    expect(html).toContain('<link rel="canonical" href="http://127.0.0.1:3100/">')
+    expect(html).toContain(`<link rel="canonical" href="${new URL('/', baseURL).href}">`)
     expect(html).toContain('<script type="application/ld+json"')
     expect(html).toContain('"@type":"WebSite"')
     expect(html).toContain('"@type":"Organization"')
@@ -577,6 +577,7 @@ test.describe('核心页面 smoke', () => {
 
   test('签名广告来源上下文通过 Web 同源代理转发且不出现授权界面', async ({ request, page }) => {
     await request.patch(`${apiURL}/api/test/auth`, { data: { authenticated: false } })
+    await page.route('https://connect.facebook.net/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }))
     const protectedRequestUrls: string[] = []
     page.on('request', (browserRequest) => {
       if (/\/api\/(ad-attribution|conversions\/events|auth\/register|me)$/.test(new URL(browserRequest.url()).pathname)) {
@@ -585,7 +586,7 @@ test.describe('核心页面 smoke', () => {
     })
 
     await page.goto('/register?invite=TESTCODE&fbclid=fb-proxy-test')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
     await expect(page.getByText(/营销追踪|允许效果分析|拒绝营销分析/)).toHaveCount(0)
 
     await page.getByRole('button', { name: '打开联系方式' }).click()
@@ -612,7 +613,7 @@ test.describe('核心页面 smoke', () => {
 
     await request.post(`${apiURL}/api/test/context-protected-requests/clear`)
     await page.reload()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
 
     const reloadPayload = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
     const reloadSessionRequests = reloadPayload.contextProtectedRequests.filter((item: { endpoint?: string }) => item.endpoint === '/api/me')
