@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { Miniflare } from 'miniflare'
 import { unstable_splitSqlQuery } from 'wrangler'
 import { anonymizeAccountAnalytics } from './app-data-rights-deletions'
-import { MISSING_REGISTRATION_FACTS_SQL, recoverRegistrationConversionFacts } from './registration-conversion-recovery'
+import { REGISTRATION_RECOVERY_WINDOW_SQL, recoverRegistrationConversionFacts } from './registration-conversion-recovery'
 
 const migrations = new URL('../../migrations/', import.meta.url)
 let emulator: Miniflare
@@ -76,10 +76,10 @@ it('注册补偿使用索引，并兼容旧去重键、旧维度和缺失事实'
     fact.bind('legacy-dim', 'imported/registration-9811', '{"userId":"9811"}'),
     fact.bind('legacy-key', 'complete_registration:user:9812', 'legacy'),
   ])
-  const args = [9810, '2100-01-01']
-  const missing = await db.prepare(MISSING_REGISTRATION_FACTS_SQL).bind(...args).all<{ id: number }>()
-  expect(missing.results.map(row => row.id)).toEqual([9813])
-  const plan = await db.prepare(`EXPLAIN QUERY PLAN ${MISSING_REGISTRATION_FACTS_SQL}`).bind(...args).all<{ detail: string }>()
+  const args = [9810, '2100-01-01', '2100-01-01']
+  const missing = await db.prepare(REGISTRATION_RECOVERY_WINDOW_SQL).bind(...args).all<{ id: number; missing: number }>()
+  expect(missing.results.filter(row => row.missing).map(row => row.id)).toEqual([9813])
+  const plan = await db.prepare(`EXPLAIN QUERY PLAN ${REGISTRATION_RECOVERY_WINDOW_SQL}`).bind(...args).all<{ detail: string }>()
   expect(plan.results.some(row => row.detail.includes('SEARCH fact USING INDEX idx_attribution_registration_user'))).toBe(true)
   expect(plan.results.some(row => /SCAN (?:fact|attribution_conversion_facts)\b/.test(row.detail))).toBe(false)
 })

@@ -95,6 +95,8 @@ Cloudflare 插件两次访问账单用量接口时，都收到“授权已接受
 
 ### 用量、连接与验证
 
+- 已实现注册补偿的固定账号窗口、宽限期重试和跨日回扫，继续使用开发库的注册事实索引及注销保护。
+
 重新读取 11 月 24 至 30 日 UTC 的完整七天指标。Web 有 14,999 次调用、40,187 次子请求，API 有 42,781 次调用，两个 Worker 的执行错误均为 0。D1 读取 14,497,761 行、写入 4,777 行。上轮同窗查询归因中，旧版注册补偿占 80.7% 的读取。该优化在开发分支，实际节省需待相应版本上线后按同一口径复测。11 月媒体桶日峰均值约 0.322 GB；当前优先减少缩略图传输和 D1 扫描。实付金额仍需账号账单确认。[D1 计价](https://developers.cloudflare.com/d1/platform/pricing/) · [Workers 计价](https://developers.cloudflare.com/workers/platform/pricing/) · [R2 计价](https://developers.cloudflare.com/r2/pricing/)
 
 本次 Cloudflare 身份查询正常，三个可见账号中只有一个账号的 D1 编号匹配当前项目。使用该账号读取 Workers 部署、D1 汇总和 Analytics 均成功。此前的重新授权提示出现在账单接口，现有证据无法确认令牌过期或两个连接冲突。开发工作区剩余的直接依赖大版本是 H3 2 和 TypeScript 7，保留上文已核实的框架兼容范围。[Cloudflare MCP 授权说明](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/)
