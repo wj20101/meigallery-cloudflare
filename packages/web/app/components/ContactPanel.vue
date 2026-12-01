@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { renderSafeMarkdown } from '~/utils/safeMarkdown'
 
-const { contactMethods, fetchContactMethods, hasContactMethods } = useContactMethods()
+const route = useRoute()
 const {
   rulesEntryEnabled,
   rulesEntryTitle,
@@ -11,7 +11,14 @@ const {
 } = useSiteSettings()
 const { trackContact, trackAnalytics } = useTracking()
 
-await fetchContactMethods()
+const { data: contactMethods, status: contactStatus, refresh: refreshContacts } = await useContactMethods()
+const hasContactMethods = computed(() => contactMethods.value.length > 0)
+
+function retryContacts() {
+  if (contactStatus.value === 'error') void refreshContacts()
+}
+
+watch(() => route.path, retryContacts)
 
 const mounted = ref(false)
 const contactOpen = ref(false)
@@ -59,7 +66,11 @@ function trackContactInspection(contactMethodId: string, methodType: string, act
   })
 }
 
-function openContactPanel() {
+async function openContactPanel() {
+  if (!hasContactMethods.value && (contactStatus.value === 'error' || contactStatus.value === 'pending')) {
+    await refreshContacts({ dedupe: 'defer' })
+  }
+  if (!hasContactMethods.value) return
   contactOpen.value = true
   rulesOpen.value = false
   trackContactPanelOpen()
@@ -67,10 +78,13 @@ function openContactPanel() {
 
 onMounted(() => {
   mounted.value = true
+  retryContacts()
+  window.addEventListener('online', retryContacts)
   window.addEventListener('meigallery:open-contact-panel', openContactPanel)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('online', retryContacts)
   window.removeEventListener('meigallery:open-contact-panel', openContactPanel)
 })
 
@@ -103,7 +117,7 @@ function trackRulesPageClick() {
 
 <template>
   <div
-    v-if="mounted && (hasContactMethods || rulesEntryEnabled)"
+    v-if="mounted && (hasContactMethods || rulesEntryEnabled || contactStatus === 'error')"
     class="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-50 flex flex-col items-end lg:bottom-6 lg:right-6 lg:w-[min(calc(100vw-2rem),24rem)]"
     :class="contactOpen || rulesOpen ? 'w-[min(calc(100vw-1.5rem),24rem)]' : 'w-auto'"
   >
@@ -251,6 +265,14 @@ function trackRulesPageClick() {
         </svg>
       </button>
 
+      <button
+        v-if="contactStatus === 'error'"
+        type="button"
+        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800"
+        @click="retryContacts"
+      >
+        重试加载联系方式
+      </button>
       <button
         v-if="hasContactMethods"
         type="button"

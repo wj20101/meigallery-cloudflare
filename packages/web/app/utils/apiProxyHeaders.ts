@@ -5,6 +5,7 @@ const ALLOWED_API_PROXY_REQUEST_HEADERS = new Set([
   'cf-ipcountry',
   'content-type',
   'cookie',
+  'if-none-match',
   'sec-gpc',
   'user-agent',
   'x-forwarded-for',

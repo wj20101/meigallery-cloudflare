@@ -7,7 +7,7 @@ import {
 } from './apiProxyHeaders'
 
 describe('Web API 代理头部白名单', () => {
-  it('仅转发 API 认证、内容协商和限流识别需要的请求头', () => {
+  it('转发 API 认证、内容协商、缓存复验和限流识别需要的请求头', () => {
     expect(filterApiProxyRequestHeaders({
       Cookie: ' mei_session=abc ',
       'Content-Type': ' application/json ',
@@ -15,6 +15,7 @@ describe('Web API 代理头部白名单', () => {
       Authorization: ' Bearer import-token ',
       'CF-Connecting-IP': '203.0.113.10',
       'CF-IPCountry': 'GB',
+      'If-None-Match': ' W/"thumbnail" ',
       'Sec-GPC': '1',
       'X-Forwarded-For': '203.0.113.10, 198.51.100.2',
       'X-Real-IP': '203.0.113.10',
@@ -26,6 +27,7 @@ describe('Web API 代理头部白名单', () => {
       'cf-ipcountry': 'GB',
       'content-type': 'application/json',
       cookie: 'mei_session=abc',
+      'if-none-match': 'W/"thumbnail"',
       'sec-gpc': '1',
       'user-agent': 'Mozilla/5.0',
       'x-forwarded-for': '203.0.113.10, 198.51.100.2',
