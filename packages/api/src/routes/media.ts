@@ -128,7 +128,7 @@ mediaRoutes.get('/:assetId/thumbnail', async (c) => {
 
     const headers = new Headers()
     headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg')
-    headers.set('Cache-Control', 'public, max-age=604800')
+    headers.set('Cache-Control', imageResizingEnabled ? 'public, max-age=60, must-revalidate' : 'public, max-age=604800')
     headers.set('ETag', object.httpEtag)
 
     return new Response(object.body, { headers })

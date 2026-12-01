@@ -1,8 +1,25 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const apiURL = process.env.PLAYWRIGHT_API_URL || 'http://127.0.0.1:8788'
 const longAdHostname = 'verylongsponsoredcampaignlandingdestination.example.com'
 const longAdUrl = `https://${longAdHostname}/sponsor-campaign`
+
+async function openTelegramContact(page: Page) {
+  const link = page.getByRole('link', { name: /Telegram/ })
+  const href = await link.getAttribute('href')
+  if (!href) throw new Error('测试联系方式缺少目标地址')
+  const context = page.context()
+  // 联系链接在新标签打开，首个请求必须在浏览器上下文拦截。
+  await context.route(href, route => route.fulfill({ contentType: 'text/plain; charset=utf-8', body: '本地联系方式测试' }), { times: 1 })
+  const opened = context.waitForEvent('page')
+  await link.click()
+  const popup = await opened
+  try {
+    await expect(popup.getByText('本地联系方式测试')).toBeVisible()
+  } finally {
+    await popup.close()
+  }
+}
 
 async function expectAdminContainersWithinViewport(page: import('@playwright/test').Page) {
   const result = await page.evaluate(() => {
@@ -557,8 +574,7 @@ test.describe('核心页面 smoke', () => {
 
     await page.getByRole('button', { name: '打开联系方式' }).click()
     await expect(page.getByRole('heading', { name: '站长在线回复' })).toBeVisible()
-    await page.route('https://t.me/**', route => route.abort())
-    await page.getByRole('link', { name: /Telegram/ }).click({ noWaitAfter: true })
+    await openTelegramContact(page)
     await expect.poll(async () => {
       const response = await request.get(`${apiURL}/api/test/ad-attribution-events`)
       const body = await response.json()
@@ -627,8 +643,7 @@ test.describe('核心页面 smoke', () => {
     await expect(page.getByText(/营销追踪|允许效果分析|拒绝营销分析/)).toHaveCount(0)
 
     await page.getByRole('button', { name: '打开联系方式' }).click()
-    await page.route('https://t.me/**', route => route.abort())
-    await page.getByRole('link', { name: /Telegram/ }).click({ noWaitAfter: true })
+    await openTelegramContact(page)
     await expect.poll(async () => {
       const body = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
       return body.contextProtectedRequests.some((item: { endpoint?: string }) => item.endpoint === '/api/conversions/events')

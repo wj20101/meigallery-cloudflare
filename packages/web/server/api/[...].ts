@@ -85,15 +85,12 @@ export default defineEventHandler(async (event) => {
     else setResponseHeader(event, name, value)
   }
 
-  if (response.status === 304 || response.status === 204 || method === 'HEAD') return null
+  if (!response.body || method === 'HEAD') return null
 
-  // 返回响应体
   const contentType = response.headers.get('content-type') || ''
   if (contentType.includes('application/json')) {
     return response.json()
   }
 
-  // 非 JSON 响应（如图片等）直接返回 ArrayBuffer
-  const buffer = await response.arrayBuffer()
-  return new Uint8Array(buffer)
+  return response.body
 })

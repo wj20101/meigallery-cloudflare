@@ -190,6 +190,7 @@ describe('公开媒体访问', () => {
     )
 
     expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
     const [url, init] = fetchMock.mock.calls[0]
     const originUrl = new URL(url.toString())
     expect(originUrl.origin).toBe('https://media-source.example')
@@ -238,7 +239,7 @@ describe('公开媒体访问', () => {
     expect(res.status).toBe(404)
   })
 
-  it('图片转换返回非 ok 时回退原图并返回 200', async () => {
+  it('图片转换暂时失败时仅短暂缓存原图', async () => {
     const app = createApp()
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
@@ -255,7 +256,7 @@ describe('公开媒体访问', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=60, must-revalidate')
   })
 
   it('图片转换抛异常时回退原图并返回 200', async () => {
@@ -270,7 +271,7 @@ describe('公开媒体访问', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=60, must-revalidate')
   })
 
   it('未启用图片转换时直接回退原图', async () => {

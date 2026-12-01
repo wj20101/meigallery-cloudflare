@@ -33,7 +33,10 @@ export async function applyStagedD1Migrations(options = {}) {
 
   const localMigrations = await (options.listLocalMigrations || listLocalMigrations)()
   const pendingBefore = await (options.listPendingMigrations || (() => listRemotePendingMigrations(environment, target.databaseName, options)))()
-  const selected = selectMigrationsThrough(localMigrations, pendingBefore, through)
+  const selected = await selectMigrationsThrough(
+    localMigrations, pendingBefore, through,
+    names => verifyRecordedIndexMigrations(names, environment, target.databaseName, options),
+  )
 
   if (!options.apply || selected.length === 0) {
     return {
@@ -65,20 +68,21 @@ export async function applyStagedD1Migrations(options = {}) {
   }
 }
 
-export function selectMigrationsThrough(localMigrations, pendingMigrations, through) {
+export async function selectMigrationsThrough(localMigrations, pendingMigrations, through, verifyRecordedIndexes) {
   assertMigrationList(localMigrations, 'STAGED_D1_LOCAL_MIGRATIONS_INVALID')
   assertMigrationList(pendingMigrations, 'STAGED_D1_PENDING_MIGRATIONS_INVALID')
   if (!localMigrations.includes(through)) throw new Error('STAGED_D1_CUTOFF_NOT_FOUND')
   if (pendingMigrations.length === 0) return []
 
-  const firstPendingIndex = localMigrations.indexOf(pendingMigrations[0])
-  if (firstPendingIndex < 0) throw new Error('STAGED_D1_PENDING_MIGRATION_UNKNOWN')
-  const expectedPending = localMigrations.slice(firstPendingIndex)
-  assertSameArray(pendingMigrations, expectedPending, 'STAGED_D1_PENDING_MIGRATIONS_NOT_CONTIGUOUS')
-
-  const cutoffIndex = localMigrations.indexOf(through)
-  if (cutoffIndex < firstPendingIndex) return []
-  return pendingMigrations.slice(0, cutoffIndex - firstPendingIndex + 1)
+  const known = new Set(localMigrations)
+  if (pendingMigrations.some(name => !known.has(name))) throw new Error('STAGED_D1_PENDING_MIGRATION_UNKNOWN')
+  const pending = new Set(pendingMigrations)
+  const first = localMigrations.indexOf(pendingMigrations[0])
+  const omitted = localMigrations.slice(first).filter(name => !pending.has(name))
+  if (omitted.length && !(await verifyRecordedIndexes?.(omitted))) {
+    throw new Error('STAGED_D1_PENDING_MIGRATIONS_NOT_CONTIGUOUS')
+  }
+  return pendingMigrations.filter(name => name <= through)
 }
 
 export function parsePendingMigrations(output) {
@@ -112,13 +116,42 @@ async function listLocalMigrations() {
     .sort()
 }
 
-async function listRemotePendingMigrations(environment, databaseName, options = {}) {
-  const args = [
-    'd1', 'migrations', 'list', databaseName,
-    '--config', API_WRANGLER_CONFIG,
-  ]
+function targetArguments(environment) {
+  const args = ['--config', API_WRANGLER_CONFIG, '--remote']
   if (environment === 'dev') args.push('--env', 'dev')
-  args.push('--remote')
+  return args
+}
+
+// 独立索引可能已在较早的版本上发布。核对目标库的迁移记录和索引归属，再继续主线的分阶段迁移。
+async function verifyRecordedIndexMigrations(names, environment, databaseName, options) {
+  const indexStatement = /^CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS\s+([A-Za-z_]\w*)\s+ON\s+([A-Za-z_]\w*)\s*\([^;]+\)(?:\s+WHERE\s+[^;]+)?;$/iu
+  const expected = []
+  for (const name of names) {
+    const sql = await readFile(join(MIGRATIONS_DIR, name), 'utf8')
+    const match = indexStatement.exec(sql.replace(/^\s*--[^\n]*$/gmu, '').trim())
+    if (!match) return false
+    // 文件名和两个 SQL 标识符已经过白名单校验。
+    expected.push(`('${name}', '${match[1]}', '${match[2]}')`)
+  }
+  const query = `
+    WITH expected(migration, index_name, table_name) AS (VALUES ${expected.join(', ')})
+    SELECT history.name FROM expected
+    JOIN d1_migrations AS history ON history.name = expected.migration
+    JOIN sqlite_schema AS schema ON schema.type = 'index'
+      AND schema.name = expected.index_name AND schema.tbl_name = expected.table_name
+  `
+  const step = await runWrangler([
+    'd1', 'execute', databaseName, ...targetArguments(environment), '--command', query, '--json',
+  ], options)
+  ensurePassed(step, 'STAGED_D1_MIGRATION_HISTORY_FAILED')
+  const [history] = JSON.parse(step.stdout)
+  if (!history?.success || !Array.isArray(history.results)) return false
+  const recorded = new Set(history.results.map(row => row.name))
+  return names.every(name => recorded.has(name))
+}
+
+async function listRemotePendingMigrations(environment, databaseName, options = {}) {
+  const args = ['d1', 'migrations', 'list', databaseName, ...targetArguments(environment)]
   const step = await runWrangler(args, options)
   ensurePassed(step, 'STAGED_D1_MIGRATION_LIST_FAILED')
   return parsePendingMigrations(`${step.stdout}\n${step.stderr}`)

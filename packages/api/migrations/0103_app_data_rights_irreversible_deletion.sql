@@ -799,7 +799,7 @@ BEGIN
 END;
 
 -- 注册补偿按账号检查缺失事实，兼容历史导入中没有有效分析维度的记录。
-CREATE INDEX idx_attribution_registration_user
+CREATE INDEX IF NOT EXISTS idx_attribution_registration_user
 ON attribution_conversion_facts(CAST(json_extract(analytics_dimensions_json, '$.userId') AS INTEGER))
 WHERE canonical_event = 'CompleteRegistration' AND json_valid(analytics_dimensions_json);
 

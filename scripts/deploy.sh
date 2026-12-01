@@ -43,7 +43,7 @@ WALLET1_MIGRATION_PENDING=false
 LEGACY_LEASE_GUARD_PENDING=false
 LEGACY_LEASE_EXTENSION_CUTOFF="0118_external_import_queue_integrity.sql"
 LEGACY_LEASE_GUARD_MIGRATION="0119_legacy_import_processing_lease_guards.sql"
-LEGACY_LEASE_POST_GUARD_CUTOFF="0120_marketing_landing_page_stage_a.sql"
+LEGACY_LEASE_POST_GUARD_CUTOFF="0121_registration_recovery_user_index.sql"
 
 echo "=== MeiGallery 部署 (环境: $ENV, 范围: $SCOPE) ==="
 

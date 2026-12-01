@@ -1,12 +1,14 @@
 # 项目状态
 
-更新时间：2026-08-30。
+更新时间：2026-12-02。
 
 本文件只记录当前状态。历史变更以 Git、PR、tag 和 `docs/releases/` 为准。
 
-## 2026-12-01 营销后台修复
+## 2026-12-01 项目复核修复
 
-- 已修复草稿保存期间继续编辑时的版本确认、模板复制的可写工作区选择和列表切换的乱序响应。草稿列表按更新时间和页面 ID 分页，查询仅取摘要字段。
+- 已整合营销工作台和原暂存的 35 个文件。草稿编辑器按提交版本确认保存，后续输入可继续提交。模板复制记录目标工作区并复用同一次复制的幂等键。切换工作区或筛选时忽略过时响应，草稿列表通过游标分页且只查询摘要。
+- 网站代理流式返回二进制响应。图片转换临时失败时原图最多缓存 60 秒，成功变体继续缓存七天。静态检查依赖 `globals` 已更新至 17.15.0。
+- 注册补偿按账号索引查找历史事实。正式迁移 `0121_registration_recovery_user_index.sql` 可独立应用在 0066 生产基线。开发主线保留注销检查和 0001 至 0121 的完整迁移，0103 与 0121 共用同一索引。分阶段迁移会核对目标库的索引和迁移记录，继续按既有顺序应用其他迁移。
 
 ## 仓库
 
@@ -36,7 +38,7 @@
 - Hono 新增 `/api/v1/admin/marketing` 管理 API，支持全量模板目录/详情、工作区、模板复制为草稿、页面列表/详情、乐观锁草稿保存和草稿/模拟发布校验。全部写操作要求 admin+、工作区权限并写入 `admin_audit_logs`；复制使用 SHA-256 幂等键，页面文档最大 512 KiB。
 - Nuxt 后台新增 `/admin/marketing/templates`、`/admin/marketing/pages` 和 `/admin/marketing/pages/:pageId`。模板库一次载入并可筛选全部 63 项，支持 Web/移动端同文档预览、完整 JSON 配置源码查看、复制草稿；草稿工作台开放标题、说明、SEO、主题色、revision 保存和校验结果，不提供发布按钮。
 - `0120_marketing_landing_page_stage_a.sql` 只创建空的 9 张控制面表、索引和 6 个不可变/版本指针触发器，不 seed 模板、工作区、页面、授权或生产数据。该 migration 已在 `/private/tmp` 的隔离本地 D1 中单独执行成功并确认结构；没有执行 dev/production migration。
-- 全新本地 D1 的完整 0001～0120 连续升级在既有 `0103_app_data_rights_irreversible_deletion.sql` 处因其继续引用已由 `0052` 删除的 `analytics_conversion_actions` 表中断，尚未到达 0120。该既有迁移链问题必须独立修复或编排，不能把 0120 的单独语法成功误记为完整升级成功。
+- 0103 已改用统一归因事实表。完整开发主线在本地 D1 通过 0001 至 0121 的升级验证，并覆盖先应用注册索引再补齐中间迁移的路径。
 - production 的 `MARKETING_ADMIN_ENABLED=false` 与 `MARKETING_PUBLIC_RENDERING_ENABLED=false` 保持关闭；dev 仅打开管理目录，公开渲染仍关闭。本阶段未部署 Worker、未绑定新 Cloudflare 资源、未发布页面、未接入表单投递、广告回传、R2/KV/Queue 或自定义域名。
 - 最终本地门禁：API 1,107/1,107、Web 305/305、Shared 21/21、脚本 72/72 通过；ESLint 零警告，Shared/API/Web 类型检查和 Nuxt `cloudflare-module` 生产构建通过。
 
