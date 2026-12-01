@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { describe, it } from 'node:test'
 import {
   applyStagedD1Migrations,
@@ -98,7 +99,9 @@ describe('分阶段 D1 migration 执行器', () => {
       assert.match(sql, /JOIN d1_migrations AS history/u)
       assert.match(sql, /JOIN sqlite_schema AS schema/u)
       assert.ok(sql.includes(`('${INDEX}', 'idx_attribution_registration_user', 'attribution_conversion_facts')`))
-      return { status: 'passed', stdout: JSON.stringify([{ success: true, results: names.map(name => ({ name })) }]) }
+      const definition = await readFile(new URL(`../packages/api/migrations/${INDEX}`, import.meta.url), 'utf8')
+      const indexSql = definition.slice(definition.indexOf('CREATE INDEX')).replace(' IF NOT EXISTS', '').trim()
+      return { status: 'passed', stdout: JSON.stringify([{ success: true, results: names.map(name => ({ name, sql: indexSql })) }]) }
     }
     const plan = await applyStagedD1Migrations({ ...options, through: INDEX, runCommand: history([INDEX]) })
     assert.deepEqual(plan.selected, LOCAL.slice(1, -1))

@@ -18,6 +18,7 @@ const MARKETING_MIGRATION = readFileSync(
   new URL('../../migrations/0120_marketing_landing_page_stage_a.sql', import.meta.url),
   'utf8',
 )
+const PAGINATION_INDEX = readFileSync(new URL('../../migrations/0122_marketing_page_pagination_index.sql', import.meta.url), 'utf8')
 
 let miniflare: Miniflare
 let db: D1Database
@@ -47,12 +48,28 @@ beforeEach(async () => {
     );
   `))
   await db.exec(executableSql(MARKETING_MIGRATION))
+  await db.prepare(PAGINATION_INDEX).run()
   await db.prepare("INSERT INTO users (id, email) VALUES (1, 'owner@example.com'), (2, 'other@example.com')").run()
 })
 
 afterEach(async () => { await miniflare?.dispose() })
 
 describe('营销落地页 D1 控制面', () => {
+  it('已执行旧 0120 的库补上分页索引，已有索引的库可重复应用', async () => {
+    const plan = async () => (await db.prepare(`
+      EXPLAIN QUERY PLAN SELECT page.id, version.revision
+      FROM marketing_landing_pages page JOIN marketing_landing_page_versions version ON version.id = page.draft_version_id
+      WHERE page.workspace_id = ? ORDER BY page.updated_at DESC, page.id LIMIT ?
+    `).bind('workspace', 26).all<{ detail: string }>()).results.map(row => row.detail).join('\n')
+    await db.exec('DROP INDEX idx_marketing_landing_pages_workspace_updated')
+    expect(await plan()).toContain('TEMP B-TREE')
+    await db.prepare(PAGINATION_INDEX).run()
+    await db.prepare(PAGINATION_INDEX).run()
+    const indexed = await plan()
+    expect(indexed).toContain('idx_marketing_landing_pages_workspace_updated')
+    expect(indexed).not.toContain('TEMP B-TREE')
+  })
+
   it('创建工作区、复制模板和重放幂等请求保持同一草稿', async () => {
     const workspace = await createMarketingWorkspace(db, 1, { name: '品牌出海工作区' })
     const first = await copyMarketingTemplateToDraft(db, 1, {
@@ -103,6 +120,32 @@ describe('营销落地页 D1 控制面', () => {
       slug: 'first-title',
       idempotencyKey: 'copy-template-request-0002',
     })).rejects.toMatchObject<MarketingServiceError>({ status: 409, code: 'IDEMPOTENCY_CONFLICT' })
+  })
+
+  it('并发保存与丢失回执的重试共用一次写入，后续版本可独立提交', async () => {
+    const workspace = await createMarketingWorkspace(db, 1, { name: '草稿重试' })
+    const { page } = await copyMarketingTemplateToDraft(db, 1, {
+      workspaceId: workspace.id, catalogId: 'mkt_tpl_10', title: '初稿', slug: 'save-retry', idempotencyKey: 'retry-copy-0001',
+    })
+    const first = { baseRevision: 1, document: page.document, versionNote: '初次确认' }
+    const saves = await Promise.all([saveMarketingPageDraft(db, 1, page.id, first), saveMarketingPageDraft(db, 1, page.id, first)])
+    expect(saves[0]).toEqual(saves[1])
+    expect(saves[0].revision).toBe(2)
+    const document = structuredClone(page.document)
+    document.settings.title = '后续修改'
+    expect((await saveMarketingPageDraft(db, 1, page.id, { baseRevision: 2, document })).revision).toBe(3)
+    await expect(saveMarketingPageDraft(db, 1, page.id, first)).resolves.toEqual(saves[0])
+    await expect(saveMarketingPageDraft(db, 1, page.id, { ...first, versionNote: '另一笔提交' }))
+      .rejects.toMatchObject({ status: 409, code: 'REVISION_CONFLICT' })
+    await db.prepare(`INSERT INTO marketing_workspace_members (workspace_id, user_id, permission_set, added_by)
+      VALUES (?, 2, 'operator', 1)`).bind(workspace.id).run()
+    await expect(saveMarketingPageDraft(db, 2, page.id, first))
+      .rejects.toMatchObject({ status: 409, code: 'REVISION_CONFLICT' })
+    await db.prepare("UPDATE marketing_write_requests SET expires_at=datetime('now','-1 day') WHERE operation='draft.save'").run()
+    await expect(saveMarketingPageDraft(db, 1, page.id, first))
+      .rejects.toMatchObject({ status: 409, code: 'REVISION_CONFLICT' })
+    expect((await getMarketingPage(db, 1, page.id)).title).toBe('后续修改')
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM admin_audit_logs WHERE action = 'marketing.page.draft.save'").first('n')).toBe(2)
   })
 
   it('草稿保存使用 revision 乐观锁并写入审计', async () => {

@@ -5,11 +5,13 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@mapbox/node-pre-gyp@2.0.3>tar': git+https://github.com/isaacs/node-tar.git#2b84c67bac8cf20a9a90f12729944112c2de062e
   esbuild: ^0.28.1
   glob: ^14.0.6
   minimatch@>=7 <11: ^11.0.10
   miniflare@4.20260730.0>sharp: 0.35.5
   miniflare@4.20260730.0>undici: 7.30.2
+  ws@8.21.0: 8.23.1
 
 importers:
 
@@ -4072,8 +4074,9 @@ packages:
   tar-stream@3.3.0:
     resolution: {integrity: sha512-rQZZfW2Q4YDCFJyP8KFDG+gfMzcOHaMYq0gb9jzH2gsK0P5qXVpu+UoKE1qaZcs3/R6QVkJr2228nlZoM1V5PA==}
 
-  tar@7.5.24:
-    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
+  tar@https://codeload.github.com/isaacs/node-tar/tar.gz/2b84c67bac8cf20a9a90f12729944112c2de062e:
+    resolution: {gitHosted: true, integrity: sha512-qt0Q2WsU4vXg4NW/vc/7aogtPicULp4oGcCtyvlTsrk1xRHsynG5iHdTHRHE1tQinQRRkuu5aDCeDzurwOcxQw==, tarball: https://codeload.github.com/isaacs/node-tar/tar.gz/2b84c67bac8cf20a9a90f12729944112c2de062e}
+    version: 7.5.24
     engines: {node: '>=18'}
 
   teex@1.0.1:
@@ -4686,18 +4689,6 @@ packages:
   wrap-ansi@9.0.2:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
-
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
@@ -5420,7 +5411,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 7.5.24
+      tar: https://codeload.github.com/isaacs/node-tar/tar.gz/2b84c67bac8cf20a9a90f12729944112c2de062e
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -8253,7 +8244,7 @@ snapshots:
       sharp: 0.35.5(@types/node@26.6.11)
       undici: 7.30.2
       workerd: 1.20260730.1
-      ws: 8.21.0
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -8266,7 +8257,7 @@ snapshots:
       sharp: 0.35.5(@types/node@26.6.11)
       undici: 7.30.2
       workerd: 1.20261129.1
-      ws: 8.21.0
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -9172,7 +9163,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@7.5.24:
+  tar@https://codeload.github.com/isaacs/node-tar/tar.gz/2b84c67bac8cf20a9a90f12729944112c2de062e:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -9744,8 +9735,6 @@ snapshots:
       ansi-styles: 6.2.3
       string-width: 7.2.0
       strip-ansi: 7.2.0
-
-  ws@8.21.0: {}
 
   ws@8.23.1: {}
 

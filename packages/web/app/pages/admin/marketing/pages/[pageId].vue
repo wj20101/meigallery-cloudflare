@@ -20,6 +20,9 @@ const draftDocument = ref<MarketingPageDocument | null>(null)
 const baselineSource = ref('')
 const versionNote = ref('')
 const saving = ref(false)
+type DraftSave = { baseRevision: number; document: MarketingPageDocument; versionNote: string }
+const unconfirmed = shallowRef<DraftSave | null>(null)
+const concurrentVersion = shallowRef<MarketingPageDetail | null>(null)
 const validating = ref(false)
 const validationMode = ref<'draft' | 'publish'>('draft')
 const validation = ref<MarketingValidationResult | null>(null)
@@ -27,12 +30,12 @@ const deviceMode = ref<'desktop' | 'mobile'>('desktop')
 const activePanel = ref<'content' | 'source' | 'validation'>('content')
 
 const sourceJson = computed(() => draftDocument.value ? JSON.stringify(draftDocument.value, null, 2) : '')
-const dirty = computed(() => Boolean(draftDocument.value) && sourceJson.value !== baselineSource.value)
+const dirty = computed(() => Boolean(draftDocument.value) && (sourceJson.value !== baselineSource.value || Boolean(versionNote.value.trim())))
 
 watch(pageResult, (result) => {
   if (!result) return
   if (page.value?.id === result.data.id
-    && (result.data.revision <= page.value.revision || dirty.value || saving.value)) return
+    && (result.data.revision <= page.value.revision || dirty.value || saving.value || unconfirmed.value || concurrentVersion.value)) return
   page.value = result.data
   resetDraft()
 }, { immediate: true })
@@ -40,38 +43,72 @@ watch(pageResult, (result) => {
 watch(sourceJson, () => { validation.value = null }, { flush: 'sync' })
 
 async function saveDraft(): Promise<void> {
-  if (saving.value || !page.value || !draftDocument.value) return
-  const savedPage = page.value
+  if (saving.value || concurrentVersion.value || !page.value || !draftDocument.value) return
   const document = structuredClone(toRaw(draftDocument.value))
-  const note = versionNote.value
+  const note = versionNote.value.trim()
   saving.value = true
   try {
-    const { data } = await marketing.saveDraft(savedPage.id, {
-      baseRevision: savedPage.revision,
-      document,
-      versionNote: note.trim() || undefined,
-    })
-    page.value = {
-      ...savedPage,
-      title: document.settings.title,
-      document,
-      revision: data.revision,
-      contentSha256: data.contentSha256,
-      validationStatus: data.validation.valid ? 'valid' : 'invalid',
-      policyStatus: data.validation.publishable ? 'passed' : 'review_required',
+    const previous = unconfirmed.value
+    if (previous) await submitDraft(previous)
+    // 重试先确认上次提交，再保存本次点击时的快照。等待期间的新输入继续留在编辑器中。
+    if (!previous || JSON.stringify(document) !== JSON.stringify(previous.document) || note !== previous.versionNote) {
+      await submitDraft({
+        baseRevision: page.value.revision,
+        document,
+        versionNote: previous?.versionNote === note ? '' : note,
+      })
     }
-    pageResult.value = { data: page.value }
-    baselineSource.value = JSON.stringify(document, null, 2)
-    if (versionNote.value === note) versionNote.value = ''
-    validation.value = dirty.value ? null : data.validation
-    toast.add({ title: `草稿已保存为第 ${data.revision} 版`, color: 'success' })
+    toast.add({ title: `草稿已保存为第 ${page.value.revision} 版`, color: 'success' })
   }
   catch (saveError) {
-    toast.add({ title: resolveApiErrorMessage(saveError, '草稿保存失败；如发生版本冲突，请刷新页面。'), color: 'error' })
+    const failure = saveError as { status?: number; statusCode?: number; data?: { code?: string } } | undefined
+    const status = failure?.status ?? failure?.statusCode
+    if (status && status >= 400 && status < 500 && ![408, 425, 429].includes(status)) unconfirmed.value = null
+    if (failure?.data?.code === 'REVISION_CONFLICT') {
+      try {
+        concurrentVersion.value = (await marketing.getPage(pageId)).data
+      } catch {
+        toast.add({ title: '暂时无法读取服务器版本，可再次保存以核对。本地修改已保留。', color: 'error' })
+      }
+    } else {
+      toast.add({ title: resolveApiErrorMessage(saveError, '草稿保存未确认，可重试保存。'), color: 'error' })
+    }
   }
   finally {
     saving.value = false
   }
+}
+
+async function submitDraft(submission: DraftSave): Promise<void> {
+  unconfirmed.value = submission
+  const { data } = await marketing.saveDraft(pageId, submission)
+  const document = submission.document
+  page.value = {
+    ...page.value!,
+    title: document.settings.title,
+    document,
+    revision: data.revision,
+    contentSha256: data.contentSha256,
+    validationStatus: data.validation.valid ? 'valid' : 'invalid',
+    policyStatus: data.validation.publishable ? 'passed' : 'review_required',
+  }
+  pageResult.value = { data: page.value }
+  baselineSource.value = JSON.stringify(document, null, 2)
+  if (versionNote.value.trim() === submission.versionNote) versionNote.value = ''
+  validation.value = dirty.value ? null : data.validation
+  unconfirmed.value = null
+}
+
+function resolveConflict(keepLocal: boolean): void {
+  const latest = concurrentVersion.value
+  if (!latest) return
+  page.value = latest
+  pageResult.value = { data: latest }
+  baselineSource.value = JSON.stringify(latest.document, null, 2)
+  if (!keepLocal) resetDraft()
+  validation.value = null
+  unconfirmed.value = null
+  concurrentVersion.value = null
 }
 
 async function validateDocument(mode: 'draft' | 'publish'): Promise<void> {
@@ -112,7 +149,7 @@ function issueClass(severity: string): string {
   <div class="min-w-0 space-y-5">
     <header class="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
       <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 text-xs"><NuxtLink to="/admin/marketing/pages" class="font-medium text-violet-600 hover:underline">页面草稿</NuxtLink><span class="text-gray-400">/</span><span class="font-mono text-gray-500">{{ pageId }}</span></div><h1 class="mt-2 break-words text-2xl font-bold text-gray-950">{{ page?.title ?? '落地页草稿工作台' }}</h1><p v-if="page" class="mt-2 font-mono text-xs text-gray-500">/{{ page.slug }} · revision {{ page.revision }} · {{ page.contentSha256.slice(0, 16) }}…</p></div>
-      <div class="flex shrink-0 flex-wrap gap-2"><button :disabled="!dirty || saving" class="min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50" @click="resetDraft">撤销本地修改</button><button :disabled="!dirty || saving" class="min-h-10 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50" @click="saveDraft">{{ saving ? '保存中…' : '保存草稿' }}</button></div>
+      <div class="flex shrink-0 flex-wrap gap-2"><button :disabled="!dirty || saving || !!unconfirmed || !!concurrentVersion" class="min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50" @click="resetDraft">撤销本地修改</button><button :disabled="(!dirty && !unconfirmed) || saving || !!concurrentVersion" class="min-h-10 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50" @click="saveDraft">{{ saving ? '保存中…' : '保存草稿' }}</button></div>
     </header>
 
     <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Stage A 安全工作台：</strong>这里只编辑受控页面文档并安全预览。公开渲染和发布开关默认关闭；表单、联系、下载及广告事件不会从预览中产生。</div>
@@ -121,6 +158,15 @@ function issueClass(severity: string): string {
     <div v-else-if="status === 'pending'" class="rounded-xl border border-gray-200 bg-white px-5 py-20 text-center text-sm text-gray-500">正在载入页面文档…</div>
 
     <template v-else-if="page && draftDocument">
+      <p v-if="unconfirmed && !saving" role="status" class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">上次保存的结果待确认。再次保存会先核对该次提交，再保存后续修改。</p>
+      <section v-if="concurrentVersion" role="alert" class="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+        <p>服务器已有第 {{ concurrentVersion.revision }} 版。请核对内容后选择要继续编辑的草稿。</p>
+        <details><summary class="cursor-pointer">查看服务器版本</summary><pre class="max-h-72 overflow-auto whitespace-pre-wrap">{{ JSON.stringify(concurrentVersion.document, null, 2) }}</pre></details>
+        <div class="flex flex-wrap gap-4">
+          <button class="font-semibold underline" @click="resolveConflict(true)">保留本地草稿继续编辑</button>
+          <button class="font-semibold underline" @click="resolveConflict(false)">采用服务器版本</button>
+        </div>
+      </section>
       <section class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <article class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs text-gray-500">页面状态</p><p class="mt-2 font-semibold text-gray-950">{{ page.status }}</p></article>
         <article class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs text-gray-500">草稿版本</p><p class="mt-2 font-semibold text-gray-950">v{{ page.versionNumber }} · r{{ page.revision }}</p></article>

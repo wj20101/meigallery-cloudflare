@@ -85,6 +85,66 @@ test('保存响应只确认已提交的标题，后续输入可用新版本再�
   await expect(save).toBeDisabled()
 })
 
+test('回包丢失后接续输入，遇到其他编辑者的修改时保留双方版本供选择', async ({ page }) => {
+  let stored = structuredClone(template.pageDocument)
+  let revision = 1
+  const attempts: Array<[number, string]> = []
+  await page.route('**/api/v1/admin/marketing/pages/**', async (route) => {
+    const request = route.request()
+    if (request.method() === 'GET') return route.fulfill({ json: { data: {
+      id: 'page-retry', publicId: stored.pageId, slug: 'sample', title: stored.settings.title,
+      status: 'draft', revision, versionNumber: 1, contentSha256: 'a'.repeat(64), document: stored,
+      validationStatus: 'valid', policyStatus: 'passed',
+    } } })
+    const body = request.postDataJSON()
+    attempts.push([body.baseRevision, body.document.settings.title])
+    if (body.baseRevision === revision) {
+      revision++
+      stored = body.document
+      if (attempts.length === 1) return route.abort('connectionreset')
+    } else if (attempts.length !== 2 || body.document.settings.title !== stored.settings.title) {
+      return route.fulfill({ status: 409, json: { code: 'REVISION_CONFLICT', detail: { currentRevision: revision } } })
+    }
+    return route.fulfill({ json: { data: { revision, contentSha256: 'b'.repeat(64), validation: { valid: true, publishable: true, issues: [] } } } })
+  })
+  await page.goto('/admin/marketing/pages/page-retry')
+  const title = page.getByLabel('页面标题', { exact: true })
+  const save = page.getByRole('button', { name: '保存草稿' })
+  await title.fill('已提交')
+  const note = page.getByLabel('版本说明')
+  await note.fill('  初次编辑  ')
+  await save.click()
+  await expect(save).toBeEnabled()
+  await title.fill('断线后继续输入')
+  await save.click()
+  await expect(save).toBeDisabled()
+  await expect.poll(() => attempts).toEqual([[1, '已提交'], [1, '已提交'], [2, '断线后继续输入']])
+  await expect(note).toHaveValue('')
+  stored = structuredClone(stored)
+  stored.settings.title = '另一位编辑的标题'
+  revision++
+  await title.fill('我的后续修改')
+  await save.click()
+  await expect(page.getByText('服务器已有第 4 版。', { exact: false })).toBeVisible()
+  await expect(title).toHaveValue('我的后续修改')
+  await page.getByText('查看服务器版本', { exact: true }).click()
+  await expect(page.getByRole('alert').locator('pre')).toContainText('另一位编辑的标题')
+  await page.getByRole('button', { name: '保留本地草稿继续编辑' }).click()
+  expect(revision).toBe(4)
+  await save.click()
+  await expect.poll(() => revision).toBe(5)
+  expect(stored.settings.title).toBe('我的后续修改')
+  stored.settings.title = '团队定稿'
+  revision++
+  await note.fill('仅修改版本说明')
+  await save.click()
+  await page.getByRole('button', { name: '采用服务器版本' }).click()
+  await expect(title).toHaveValue('团队定稿')
+  await expect(note).toHaveValue('')
+  await expect(save).toBeDisabled()
+  expect(revision).toBe(6)
+})
+
 test('忽略旧工作区的慢响应并加载当前筛选的下一页', async ({ page }) => {
   let releaseFirst!: () => void
   const firstResponse = new Promise<void>(resolve => { releaseFirst = resolve })

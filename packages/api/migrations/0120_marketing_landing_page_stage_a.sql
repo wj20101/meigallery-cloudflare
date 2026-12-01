@@ -143,9 +143,6 @@ CREATE TABLE marketing_landing_pages (
 CREATE INDEX idx_marketing_landing_pages_workspace_status
   ON marketing_landing_pages(workspace_id, status, updated_at DESC, id);
 
-CREATE INDEX idx_marketing_landing_pages_workspace_updated
-  ON marketing_landing_pages(workspace_id, updated_at DESC, id);
-
 CREATE TABLE marketing_landing_page_versions (
   id TEXT PRIMARY KEY,
   page_id TEXT NOT NULL REFERENCES marketing_landing_pages(id) ON DELETE CASCADE,

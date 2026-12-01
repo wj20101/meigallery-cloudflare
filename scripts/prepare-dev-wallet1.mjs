@@ -8,6 +8,9 @@ import path, { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { loadWranglerResourceConfig } from './verify-dev-resources.mjs'
+import { parsePendingMigrations, selectMigrationsThrough, verifyRecordedIndexMigrations } from './d1-migration-history.mjs'
+
+export { parsePendingMigrations } from './d1-migration-history.mjs'
 
 const execFileAsync = promisify(execFile)
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url))
@@ -42,9 +45,7 @@ export async function createWallet1DevReadiness(options = {}) {
   validateRepositoryState(repository)
 
   const localBoundary = await (options.validateLocalBoundary || (() => validateLocalWallet1Boundary(options)))()
-  const expectedPendingMigrations = await (options.listExpectedPendingMigrations || listLocalWallet1PendingMigrations)()
-  const pendingMigrations = await (options.listPendingMigrations || (() => listRemotePendingMigrations(options)))()
-  assertExpectedPendingMigrations(pendingMigrations, expectedPendingMigrations)
+  const pendingMigrations = await readWalletPendingMigrations(options)
 
   const timeTravelBookmark = await (options.getBookmark || (() => getRemoteBookmark(options)))()
   validateBookmark(timeTravelBookmark)
@@ -135,8 +136,7 @@ export async function validateWallet1DevReadinessManifest(manifestPath, options 
   assertOutsideRepository(physicalManifestPath)
 
   const manifest = JSON.parse(await readFile(physicalManifestPath, 'utf8'))
-  const expectedPendingMigrations = await (options.listExpectedPendingMigrations || listLocalWallet1PendingMigrations)()
-  validateManifestShape(manifest, expectedPendingMigrations)
+  validateManifestShape(manifest)
 
   const now = options.now || (() => new Date())
   const nowMs = now().getTime()
@@ -160,8 +160,7 @@ export async function validateWallet1DevReadinessManifest(manifestPath, options 
     throw new Error('WALLET1_READINESS_DATABASE_ID_MISMATCH')
   }
 
-  const pendingMigrations = await (options.listPendingMigrations || (() => listRemotePendingMigrations(options)))()
-  assertExpectedPendingMigrations(pendingMigrations, expectedPendingMigrations)
+  const pendingMigrations = await readWalletPendingMigrations(options)
   if (!sameArray(manifest.pendingMigrations, pendingMigrations)) {
     throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_CHANGED')
   }
@@ -197,17 +196,28 @@ export async function validateWallet1DevReadinessManifest(manifestPath, options 
   }
 }
 
-export function parsePendingMigrations(output) {
-  const matches = String(output).match(/\b\d{4}_[A-Za-z0-9_]+\.sql\b/gu) || []
-  return [...new Set(matches)]
+function hasWalletPrefix(migrations) {
+  return Array.isArray(migrations) && WALLET1_EXPECTED_PENDING_MIGRATIONS.every((name, i) => migrations[i] === name)
 }
 
-export function assertExpectedPendingMigrations(migrations, expectedMigrations = WALLET1_EXPECTED_PENDING_MIGRATIONS) {
-  const hasWalletPrefix = WALLET1_EXPECTED_PENDING_MIGRATIONS.every(
-    (migration, index) => migrations?.[index] === migration,
-  )
-  if (!hasWalletPrefix || !sameArray(migrations, expectedMigrations)) {
-    throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_UNEXPECTED')
+async function readWalletPendingMigrations(options) {
+  const local = await (options.listExpectedPendingMigrations || listLocalWallet1PendingMigrations)()
+  const pending = await (options.listPendingMigrations || (() => listRemotePendingMigrations(options)))()
+  if (!hasWalletPrefix(pending)) throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_UNEXPECTED')
+  try {
+    return await selectMigrationsThrough(local, pending, local.at(-1), names =>
+      verifyRecordedIndexMigrations(names, async (sql) => {
+        const step = await runWrangler([
+          'd1', 'execute', WALLET1_DEV_DATABASE, '--config', API_WRANGLER_CONFIG,
+          '--env', 'dev', '--remote', '--command', sql, '--json',
+        ], 'wallet1-readiness-index-history', options)
+        ensurePassed(step, 'WALLET1_READINESS_INDEX_HISTORY_FAILED')
+        const [history] = JSON.parse(step.stdout)
+        return history?.success ? history.results : null
+      }))
+  } catch (error) {
+    if (error.message.startsWith('STAGED_D1_')) throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_UNEXPECTED', { cause: error })
+    throw error
   }
 }
 
@@ -330,7 +340,7 @@ async function listLocalWallet1PendingMigrations() {
   const walletBoundary = migrations.indexOf(WALLET1_EXPECTED_PENDING_MIGRATIONS[0])
   if (walletBoundary < 0) throw new Error('WALLET1_READINESS_0075_MISSING')
   const expected = migrations.slice(walletBoundary)
-  assertExpectedPendingMigrations(expected, expected)
+  if (!hasWalletPrefix(expected)) throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_UNEXPECTED')
   return expected
 }
 
@@ -421,17 +431,14 @@ async function defaultRunCommand(command, args, options = {}) {
   }
 }
 
-function validateManifestShape(manifest, expectedPendingMigrations) {
+function validateManifestShape(manifest) {
   if (manifest?.schemaVersion !== WALLET1_READINESS_SCHEMA_VERSION || manifest?.kind !== WALLET1_READINESS_KIND) {
     throw new Error('WALLET1_READINESS_MANIFEST_INVALID')
   }
   if (manifest.environment !== 'dev' || manifest.database !== WALLET1_DEV_DATABASE) {
     throw new Error('WALLET1_READINESS_MANIFEST_TARGET_INVALID')
   }
-  try {
-    assertExpectedPendingMigrations(manifest.pendingMigrations, expectedPendingMigrations)
-  }
-  catch {
+  if (!hasWalletPrefix(manifest.pendingMigrations)) {
     throw new Error('WALLET1_READINESS_MANIFEST_MIGRATIONS_INVALID')
   }
   if (manifest.verifiedBoundary?.walletUserRuntimeEnabled !== false

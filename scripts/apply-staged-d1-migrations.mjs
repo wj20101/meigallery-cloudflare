@@ -7,6 +7,9 @@ import path, { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { loadWranglerResourceConfig } from './verify-dev-resources.mjs'
+import { MIGRATION_NAME_PATTERN, parsePendingMigrations, selectMigrationsThrough, verifyRecordedIndexMigrations } from './d1-migration-history.mjs'
+
+export { parsePendingMigrations, selectMigrationsThrough } from './d1-migration-history.mjs'
 
 const execFileAsync = promisify(execFile)
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url))
@@ -14,7 +17,6 @@ const ROOT_DIR = dirname(SCRIPTS_DIR)
 const API_DIR = join(ROOT_DIR, 'packages', 'api')
 const API_WRANGLER_CONFIG = join(API_DIR, 'wrangler.toml')
 const MIGRATIONS_DIR = join(API_DIR, 'migrations')
-const MIGRATION_NAME_PATTERN = /^\d{4}_[A-Za-z0-9_]+\.sql$/u
 
 export async function applyStagedD1Migrations(options = {}) {
   const environment = options.environment
@@ -35,7 +37,12 @@ export async function applyStagedD1Migrations(options = {}) {
   const pendingBefore = await (options.listPendingMigrations || (() => listRemotePendingMigrations(environment, target.databaseName, options)))()
   const selected = await selectMigrationsThrough(
     localMigrations, pendingBefore, through,
-    names => verifyRecordedIndexMigrations(names, environment, target.databaseName, options),
+    names => verifyRecordedIndexMigrations(names, async (sql) => {
+      const step = await runWrangler(['d1', 'execute', target.databaseName, ...targetArguments(environment), '--command', sql, '--json'], options)
+      ensurePassed(step, 'STAGED_D1_MIGRATION_HISTORY_FAILED')
+      const [history] = JSON.parse(step.stdout)
+      return history?.success ? history.results : null
+    }),
   )
 
   if (!options.apply || selected.length === 0) {
@@ -68,28 +75,6 @@ export async function applyStagedD1Migrations(options = {}) {
   }
 }
 
-export async function selectMigrationsThrough(localMigrations, pendingMigrations, through, verifyRecordedIndexes) {
-  assertMigrationList(localMigrations, 'STAGED_D1_LOCAL_MIGRATIONS_INVALID')
-  assertMigrationList(pendingMigrations, 'STAGED_D1_PENDING_MIGRATIONS_INVALID')
-  if (!localMigrations.includes(through)) throw new Error('STAGED_D1_CUTOFF_NOT_FOUND')
-  if (pendingMigrations.length === 0) return []
-
-  const known = new Set(localMigrations)
-  if (pendingMigrations.some(name => !known.has(name))) throw new Error('STAGED_D1_PENDING_MIGRATION_UNKNOWN')
-  const pending = new Set(pendingMigrations)
-  const first = localMigrations.indexOf(pendingMigrations[0])
-  const omitted = localMigrations.slice(first).filter(name => !pending.has(name))
-  if (omitted.length && !(await verifyRecordedIndexes?.(omitted))) {
-    throw new Error('STAGED_D1_PENDING_MIGRATIONS_NOT_CONTIGUOUS')
-  }
-  return pendingMigrations.filter(name => name <= through)
-}
-
-export function parsePendingMigrations(output) {
-  const matches = String(output).match(/\b\d{4}_[A-Za-z0-9_]+\.sql\b/gu) || []
-  return [...new Set(matches)]
-}
-
 export function buildTemporaryWranglerConfig(target) {
   return [
     'name = "meigallery-d1-migration-stage"',
@@ -120,34 +105,6 @@ function targetArguments(environment) {
   const args = ['--config', API_WRANGLER_CONFIG, '--remote']
   if (environment === 'dev') args.push('--env', 'dev')
   return args
-}
-
-// 独立索引可能已在较早的版本上发布。核对目标库的迁移记录和索引归属，再继续主线的分阶段迁移。
-async function verifyRecordedIndexMigrations(names, environment, databaseName, options) {
-  const indexStatement = /^CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS\s+([A-Za-z_]\w*)\s+ON\s+([A-Za-z_]\w*)\s*\([^;]+\)(?:\s+WHERE\s+[^;]+)?;$/iu
-  const expected = []
-  for (const name of names) {
-    const sql = await readFile(join(MIGRATIONS_DIR, name), 'utf8')
-    const match = indexStatement.exec(sql.replace(/^\s*--[^\n]*$/gmu, '').trim())
-    if (!match) return false
-    // 文件名和两个 SQL 标识符已经过白名单校验。
-    expected.push(`('${name}', '${match[1]}', '${match[2]}')`)
-  }
-  const query = `
-    WITH expected(migration, index_name, table_name) AS (VALUES ${expected.join(', ')})
-    SELECT history.name FROM expected
-    JOIN d1_migrations AS history ON history.name = expected.migration
-    JOIN sqlite_schema AS schema ON schema.type = 'index'
-      AND schema.name = expected.index_name AND schema.tbl_name = expected.table_name
-  `
-  const step = await runWrangler([
-    'd1', 'execute', databaseName, ...targetArguments(environment), '--command', query, '--json',
-  ], options)
-  ensurePassed(step, 'STAGED_D1_MIGRATION_HISTORY_FAILED')
-  const [history] = JSON.parse(step.stdout)
-  if (!history?.success || !Array.isArray(history.results)) return false
-  const recorded = new Set(history.results.map(row => row.name))
-  return names.every(name => recorded.has(name))
 }
 
 async function listRemotePendingMigrations(environment, databaseName, options = {}) {
@@ -210,15 +167,6 @@ async function defaultRunCommand(command, args, options = {}) {
       stdout: String(error?.stdout || ''),
       stderr: String(error?.stderr || ''),
     }
-  }
-}
-
-function assertMigrationList(value, code) {
-  if (!Array.isArray(value)
-    || value.some(name => !MIGRATION_NAME_PATTERN.test(name))
-    || new Set(value).size !== value.length
-    || value.some((name, index) => index > 0 && value[index - 1].localeCompare(name) >= 0)) {
-    throw new Error(code)
   }
 }
 

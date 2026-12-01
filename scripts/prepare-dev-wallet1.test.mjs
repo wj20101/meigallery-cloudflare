@@ -121,6 +121,38 @@ describe('Wallet-1 dev readiness', () => {
     assert.deepEqual(parsePendingMigrations(output), WALLET1_EXPECTED_PENDING_MIGRATIONS)
   })
 
+  it('备份和复验都接受已登记的独立索引，拒绝账本漂移或错误索引', async () => {
+    const backupDir = await mkdtemp(path.join(tmpdir(), 'wallet1-early-index-'))
+    const index = '0121_registration_recovery_user_index.sql'
+    const next = '0122_marketing_page_pagination_index.sql'
+    const pending = [...ALL_PENDING_MIGRATIONS, next]
+    const source = await readFile(new URL(`../packages/api/migrations/${index}`, import.meta.url), 'utf8')
+    let indexSql = source.slice(source.indexOf('CREATE INDEX')).replace(' IF NOT EXISTS', '').replaceAll('\n', ' ')
+    let rows = true
+    const options = baseOptions({
+      backupDir,
+      listPendingMigrations: async () => pending,
+      listExpectedPendingMigrations: async () => [...ALL_PENDING_MIGRATIONS, index, next],
+      runCommand: async (_command, args) => {
+        assert.ok(args.includes('--remote') && args.includes(WALLET1_DEV_DATABASE) && args.includes('dev'))
+        return { status: 'passed', stdout: JSON.stringify([{ success: true, results: rows ? [{ name: index, sql: indexSql }] : [] }]) }
+      },
+    })
+    try {
+      const { manifestPath } = await createWallet1DevReadiness(options)
+      assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')).pendingMigrations, pending)
+      assert.equal((await validateWallet1DevReadinessManifest(manifestPath, options)).status, 'passed')
+      rows = false
+      await assert.rejects(validateWallet1DevReadinessManifest(manifestPath, options), /PENDING_MIGRATIONS_UNEXPECTED/u)
+      rows = true
+      indexSql = indexSql.replace('CompleteRegistration', 'OtherEvent')
+      await assert.rejects(createWallet1DevReadiness(options), /PENDING_MIGRATIONS_UNEXPECTED/u)
+      await assert.rejects(validateWallet1DevReadinessManifest(manifestPath, options), /PENDING_MIGRATIONS_UNEXPECTED/u)
+    } finally {
+      await rm(backupDir, { recursive: true, force: true })
+    }
+  })
+
   it('拒绝已经存在钱包 schema 的备份和 Wallet-1 业务 seed', () => {
     assert.throws(
       () => validatePreMigrationBackupSql('CREATE TABLE app_wallets (id TEXT PRIMARY KEY);'),

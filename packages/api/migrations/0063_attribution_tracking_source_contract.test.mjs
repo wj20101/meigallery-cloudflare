@@ -8,10 +8,11 @@ import { join } from 'node:path'
 const tempDir = mkdtempSync(join(tmpdir(), 'meigallery-attribution-0063-'))
 const database = join(tempDir, 'tracking-source-contract.sqlite')
 const migrationDirectory = new URL('.', import.meta.url)
-const migrationFiles = readdirSync(migrationDirectory)
-  .filter(file => /^\d{4}_.+\.sql$/.test(file))
-  .sort()
 const contractFile = '0063_attribution_tracking_source_contract.sql'
+const contractNumber = Number(contractFile.slice(0, 4))
+const migrationFiles = readdirSync(migrationDirectory)
+  .filter(file => /^\d{4}_.+\.sql$/.test(file) && Number(file.slice(0, 4)) <= contractNumber)
+  .sort()
 const preContractMigrations = migrationFiles
   .filter(file => file < contractFile)
   .map(file => read(`./${file}`))
@@ -58,10 +59,10 @@ before(() => {
 after(() => rmSync(tempDir, { recursive: true, force: true }))
 
 describe('0063 推广来源最终契约 migration', () => {
-  it('完整迁移链连续，并只保留当前归因结构', () => {
+  it('到 0063 的迁移连续，并只保留当前归因结构', () => {
     assert.deepEqual(
       migrationFiles.map(file => Number(file.slice(0, 4))),
-      Array.from({ length: migrationFiles.length }, (_, index) => index + 1),
+      Array.from({ length: contractNumber }, (_, index) => index + 1),
     )
     assert.equal(rows(`
       SELECT COUNT(*) AS count

@@ -8,10 +8,11 @@ import { join } from 'node:path'
 const tempDir = mkdtempSync(join(tmpdir(), 'meigallery-attribution-0064-'))
 const database = join(tempDir, 'runtime-slimdown.sqlite')
 const migrationDirectory = new URL('.', import.meta.url)
-const migrationFiles = readdirSync(migrationDirectory)
-  .filter(file => /^\d{4}_.+\.sql$/.test(file))
-  .sort()
 const contractFile = '0064_attribution_runtime_slimdown.sql'
+const contractNumber = Number(contractFile.slice(0, 4))
+const migrationFiles = readdirSync(migrationDirectory)
+  .filter(file => /^\d{4}_.+\.sql$/.test(file) && Number(file.slice(0, 4)) <= contractNumber)
+  .sort()
 const preContractMigrations = migrationFiles
   .filter(file => file < contractFile)
   .map(file => read(`./${file}`))
@@ -107,10 +108,10 @@ before(() => {
 after(() => rmSync(tempDir, { recursive: true, force: true }))
 
 describe('0064 归因运行时瘦身 migration', () => {
-  it('完整迁移链连续', () => {
+  it('到 0064 的迁移连续', () => {
     assert.deepEqual(
       migrationFiles.map(file => Number(file.slice(0, 4))),
-      Array.from({ length: migrationFiles.length }, (_, index) => index + 1),
+      Array.from({ length: contractNumber }, (_, index) => index + 1),
     )
   })
 

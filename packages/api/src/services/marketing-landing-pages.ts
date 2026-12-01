@@ -478,7 +478,12 @@ export async function saveMarketingPageDraft(
   if (byteLength(contentJson) > 512 * 1024) {
     throw new MarketingServiceError(422, 'PAGE_DOCUMENT_TOO_LARGE', '页面文档不能超过 512 KiB')
   }
-  const contentSha256 = await sha256Hex(contentJson)
+  const [contentSha256, revisionKey] = await Promise.all([
+    sha256Hex(contentJson),
+    sha256Hex(canonicalStringify([page.draftVersionId, input.baseRevision])),
+  ])
+  const payloadHash = await sha256Hex(canonicalStringify([contentSha256, versionNote]))
+  const saved = { revision: input.baseRevision + 1, contentSha256, validation }
   const mutationId = secureId('mkt_mut')
   const auditId = secureId('log')
   const results = await db.batch([
@@ -526,17 +531,38 @@ export async function saveMarketingPageDraft(
         WHERE id = ? AND last_mutation_id = ?
       )
     `).bind(input.document.settings.title, actorId, page.id, page.draftVersionId, mutationId),
+    db.prepare(`
+      INSERT INTO marketing_write_requests (
+        id, workspace_id, actor_user_id, operation, idempotency_key_hash,
+        payload_sha256, resource_id, response_json, expires_at
+      )
+      SELECT ?, ?, ?, 'draft.save', ?, ?, ?, ?, datetime('now', '+1 day')
+      FROM marketing_landing_page_versions WHERE id = ? AND last_mutation_id = ?
+    `).bind(secureId('mkt_req'), page.workspaceId, actorId, revisionKey, payloadHash,
+      page.id, JSON.stringify(saved), page.draftVersionId, mutationId),
+    db.prepare(`
+      DELETE FROM marketing_write_requests WHERE id IN (
+        SELECT id FROM marketing_write_requests WHERE expires_at <= datetime('now') ORDER BY expires_at, id LIMIT 32
+      )
+    `),
   ])
   if ((results[0]?.meta.changes ?? 0) !== 1) {
+    // 同一操作者重发相同版本、正文和说明时，返回该次提交的原始回执。
+    const receipt = await db.prepare(`
+      SELECT response_json FROM marketing_write_requests
+      WHERE workspace_id = ? AND actor_user_id = ? AND operation = 'draft.save'
+        AND idempotency_key_hash = ? AND payload_sha256 = ? AND resource_id = ? AND expires_at > datetime('now')
+    `).bind(page.workspaceId, actorId, revisionKey, payloadHash, page.id).first<string>('response_json')
+    if (receipt) return JSON.parse(receipt) as typeof saved
     const current = await db.prepare(`
       SELECT revision FROM marketing_landing_page_versions WHERE id = ?
     `).bind(page.draftVersionId).first<{ revision: number }>()
-    throw new MarketingServiceError(409, 'REVISION_CONFLICT', '草稿已被其他请求更新，请刷新后重试', {
+    throw new MarketingServiceError(409, 'REVISION_CONFLICT', '服务器上的草稿已有更新，请核对两个版本', {
       expectedRevision: input.baseRevision,
       currentRevision: current?.revision ?? null,
     })
   }
-  return { revision: input.baseRevision + 1, contentSha256, validation }
+  return saved
 }
 
 export async function getPublishedMarketingPage(db: D1Database, publicId: string) {

@@ -40,11 +40,13 @@
   },
   "pnpm": {
     "overrides": {
+      "@mapbox/node-pre-gyp@2.0.3>tar": "git+https://github.com/isaacs/node-tar.git#2b84c67bac8cf20a9a90f12729944112c2de062e",
       "esbuild": "^0.28.1",
       "glob": "^14.0.6",
       "minimatch@>=7 <11": "^11.0.10",
       "miniflare@4.20260730.0>sharp": "0.35.5",
-      "miniflare@4.20260730.0>undici": "7.30.2"
+      "miniflare@4.20260730.0>undici": "7.30.2",
+      "ws@8.21.0": "8.23.1"
     }
   },
   "packageManager": "pnpm@10.34.4+sha512.8768be55200ae3f2226b6527fcca2687e14bc4e5f12d7721a0f25da3df47915177058648db4177baf348120fa0ba2752d8d8d93f6beaf1fe64ae18da8de961af",

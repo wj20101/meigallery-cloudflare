@@ -8,14 +8,17 @@ async function readMigration(name: string) {
 }
 
 describe('数据库迁移契约', () => {
-  it('migration 索引从 0001 到 0121 连续且编号唯一', async () => {
+  it('迁移编号从 0001 连续到部署脚本编排的最后一项', async () => {
     const names = (await readdir(MIGRATION_DIR))
       .filter(name => /^\d{4}_.+\.sql$/.test(name))
       .sort()
     const indexes = names.map(name => Number(name.slice(0, 4)))
 
-    expect(indexes).toEqual(Array.from({ length: 121 }, (_, index) => index + 1))
-    expect(new Set(indexes).size).toBe(indexes.length)
+    const deployScript = await readFile(new URL('../../../../scripts/deploy.sh', import.meta.url), 'utf8')
+    const cutoff = /^LEGACY_LEASE_POST_GUARD_CUTOFF="([^"]+)"$/m.exec(deployScript)?.[1]
+    expect(cutoff).toBeTruthy()
+    expect(names.at(-1)).toBe(cutoff)
+    expect(indexes).toEqual(Array.from({ length: names.length }, (_, index) => index + 1))
   })
 
   it('0117 只预约序号，租约收缩约束由独立 0119 建立', async () => {
