@@ -134,13 +134,10 @@ mediaRoutes.get('/:assetId/thumbnail', async (c) => {
     return new Response(object.body, { headers })
   }
 
-  if (imageResizingEnabled) {
-    // Cloudflare Images Transformations：通过内部 URL 自请求 + cf.image 实时缩放。
-    const originUrl = new URL(c.req.url)
-    originUrl.pathname = `/api/media/raw/${assetId}`
-    originUrl.search = ''
-
+  if (imageResizingEnabled && c.env.IMAGE_RESIZING_ORIGIN) {
     try {
+      // Service Binding 的内部主机名不能直接作为图片转换的回源地址。
+      const originUrl = new URL(`/api/media/raw/${encodeURIComponent(assetId)}`, c.env.IMAGE_RESIZING_ORIGIN)
       const resized = await fetch(originUrl.toString(), {
         cf: {
           image: {

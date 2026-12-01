@@ -35,6 +35,7 @@ function createThumbnailEnv(options: {
 
   return {
     IMAGE_RESIZING_ENABLED: options.imageResizingEnabled,
+    IMAGE_RESIZING_ORIGIN: 'https://media-source.example',
     STREAM_ACCOUNT_ID: options.streamAccountId,
     STREAM_API_TOKEN: options.streamApiToken,
     DB: {
@@ -175,7 +176,7 @@ describe('公开媒体访问', () => {
     expect(res.headers.get('Content-Type')).toBe('image/png')
   })
 
-  it('请求 w=800 时使用无 query 的 raw URL 和 480 宽度执行图片转换', async () => {
+  it('经内部绑定请求时从配置的公开源生成固定 480 像素缩略图', async () => {
     const app = createApp()
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('resized', {
       status: 200,
@@ -183,7 +184,7 @@ describe('公开媒体访问', () => {
     }))
 
     const res = await app.request(
-      '/api/media/asset-1/thumbnail?w=800',
+      'https://api.internal/api/media/asset-1/thumbnail?w=800',
       {},
       createThumbnailEnv({ imageResizingEnabled: 'true' }),
     )
@@ -191,6 +192,7 @@ describe('公开媒体访问', () => {
     expect(res.status).toBe(200)
     const [url, init] = fetchMock.mock.calls[0]
     const originUrl = new URL(url.toString())
+    expect(originUrl.origin).toBe('https://media-source.example')
     expect(originUrl.pathname).toBe('/api/media/raw/asset-1')
     expect(originUrl.search).toBe('')
     expect((init as { cf?: { image?: { width?: number } } }).cf?.image?.width).toBe(480)
