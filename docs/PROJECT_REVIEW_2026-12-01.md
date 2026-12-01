@@ -1,6 +1,8 @@
 # 2026-12-01 项目依赖、性能与 Cloudflare 用量复核
 
-已完成生产用量、依赖和迁移复核。生产 API 与 Web 均在 7 月 29 日部署，两个公开版本端点此次均返回 HTTP 200 和提交 `f34f2b9`，API 报告 D1 正常。本地分析覆盖 `dev` 的 `0b30334` 和当时暂存的营销落地页改动。生产提交与当前工作区的主锁文件一致。[API 健康状态](https://api.616618.xyz/api/health) · [Web 版本](https://616618.xyz/__release)
+当晚复核覆盖已提交的修复、线上缩略图实测、点赞计数和开发中的营销功能。[查看二次复核及优先级](#12-月-1-日晚间二次复核)
+
+首轮复核时，生产 API 与 Web 最近一次部署均在 7 月 29 日，两个公开版本端点均返回 HTTP 200 和提交 `f34f2b9`，API 报告 D1 正常。首轮本地分析覆盖 `dev` 的 `0b30334` 和当时暂存的营销落地页改动，当时的工作区主锁文件与生产提交一致。[API 健康状态](https://api.616618.xyz/api/health) · [Web 版本](https://616618.xyz/__release)
 
 ## 连接提示
 
@@ -67,3 +69,34 @@ Cloudflare 插件两次访问账单用量接口时，都收到“授权已接受
 - 生产基线补丁保存在本地分支 `fix/framework-security-20261201`，提交 `6f53dbd7`。该提交通过独立回归，包含应用依赖修复，未包含开发分支的数据库迁移。生产用量、端到端延迟及账单变化要在发布后观测。
 - 集成工作区通过 1,110 项 API、305 项 Web、21 项共享包、72 项脚本及 53 项浏览器测试。API 行覆盖率为 94.08%（仓库配置的覆盖范围）。前后端类型检查、Nuxt 构建、双 Worker 模拟打包及开发资源隔离检查通过。Nuxt 另报告个人中心的既有 `/about` 链接缺少页面路由。
 - 已修复个人中心遗留的“关于我们”入口。个人中心按后台开关、标题及站内地址展示规则入口，旧书签 `/about` 通过 HTTP 301 跳转至公开规则页 `/rules`。
+
+## 12 月 1 日晚间二次复核
+
+已完成生产、修复分支和开发工作区的对照检查。生产 API 与 Web 的公开端点均返回 `f34f2b94`，API 报告 D1 正常。Cloudflare 部署记录显示，两个 Worker 各有一个版本承接 100% 流量。此轮同时复核了本地修复分支 `7151412b`、开发提交 `4a23d12e` 和开发工作区暂存的 35 个营销功能文件。下列营销问题只涉及这批暂存改动。生产发布仍另行安排。[API 健康状态](https://api.616618.xyz/api/health) · [Web 版本](https://616618.xyz/__release)
+
+### 生产优先级
+
+远端 `main` 指向线上提交 `f34f2b94`，远端 `dev` 指向 `873e36d0`。在隔离的 Git 副本中模拟合并，修复分支可以直接快进合入 `main`。把修复分支回并本地 `dev` 时有四个文件冲突，分别是 `package.json`、`pnpm-lock.yaml`、`packages/web/tests/e2e/smoke.spec.ts` 和 `docs/PROJECT_STATUS.md`。把 35 个暂存文件加入模拟后，冲突清单相同。回并时应保留开发分支较新的测试工具、合并双方浏览器用例，并按最终清单重新生成锁文件。
+
+| 优先级 | 复核结果与处理建议 |
+| --- | --- |
+| P1 · 框架补丁待发布 | 以线上提交重建锁文件清单，`pnpm audit --prod` 报告 6 项严重、44 项高危、48 项中危、14 项低危。修复分支的生产依赖为 0 项，包含开发工具后仍有 12 项高危、17 项中危、3 项低危。开发工作区两种审计均为 0 项，独立模板原型的 npm 审计也是 0 项。下一次生产发布可单独采用已验证的修复分支。公告统计按依赖树计算，实际运行暴露面取决于 Worker 构建产物和启用路径。[Hono 公告](https://github.com/honojs/hono/security/advisories/GHSA-h7mg-cq63-vhpq) · [Nuxt 公告](https://github.com/nuxt/nuxt/security/advisories/GHSA-96x6-fvhx-49hg) |
+| P2 · 图库缩略图回退原图 | 在生产图库详情页抽查一张公开图片，同一 `?w=480` 路径经网站返回 856×1280 JPEG、145,788 字节，直连 API 返回 480×717 WebP、35,602 字节。Web 经 Service Binding 传入的主机为 `api.internal`，API 从请求 URL 拼接图片回源地址，转换失败后读取 R2 原图。该样本多传了 110,186 字节。应使用受控、可解析的图片源地址，保留原图接口的公开等级校验，并从网站域名验收格式和像素尺寸。[Web 代理](../packages/web/server/api/%5B...%5D.ts) · [缩略图处理](../packages/api/src/routes/media.ts) · [Cloudflare 图片转换](https://developers.cloudflare.com/images/transform-images/transform-via-workers/) |
+| P2 · 点赞和取消点赞的计数可失配 | 关系记录和 `like_count` 分两次提交。在本地 D1 模拟第二次写入失败后重试，两种操作均返回 HTTP 200。点赞后实际有 1 条关系、计数为 0，取消点赞后有 0 条、计数为 1。生产只读核对了全部 606 个图库，当前差异为 0。建议把关系变更和计数更新放入同一事务，让重复请求只生效一次，并覆盖两个方向的失败重试。[图库互动路由](../packages/api/src/routes/galleries.ts) · [D1 批量事务](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch) |
+
+### 开发工作区
+
+| 优先级 | 复核结果与处理建议 |
+| --- | --- |
+| P2 · 营销页公开数据混入草稿 | 本地建立“一份已冻结版本和一份可编辑草稿”的正常状态。保存新草稿标题后，公开接口的顶层标题和更新时间立即变化，正文仍是旧标题，ETag 也沿用旧值。公开输出的标题、时间和缓存标识应来自同一次发布。当前开发和生产配置均关闭公开渲染，应在启用前修复。[草稿保存和公开读取](../packages/api/src/services/marketing-landing-pages.ts) · [公开接口](../packages/api/src/routes/marketing.ts) |
+| P2 · 复制模板的幂等重试会误报冲突 | 在本地 D1 同时提交两次相同的正常复制请求，只创建了一页，第二个请求却返回短码冲突 409。将记录置为过期后，以同一键复制到空闲短码也返回 409。查询忽略过期记录，唯一约束仍保留该键。应在冲突后按键核对已提交结果，并统一过期记录的回收和键复用规则。[复制模板](../packages/api/src/services/marketing-landing-pages.ts) · [幂等表](../packages/api/migrations/0120_marketing_landing_page_stage_a.sql) |
+| P3 · 缓存重新验证未贯通 | 同一个 ETag 直接请求营销 API 得到 304，经过 Web 当前的请求头过滤后得到 200 和完整文档。API 的 304 分支也漏发了 ETag。建议透传 `If-None-Match`，并在判断 304 前设置相同的缓存验证响应头。[代理请求头](../packages/web/app/utils/apiProxyHeaders.ts) · [营销公开接口](../packages/api/src/routes/marketing.ts) |
+| P3 · 注册补偿的空批次仍随账号数增长 | 每小时的任务用最后一个缺失账号推进游标，无缺失时游标归零。在均已补齐、半数使用历史去重键的本地 D1 样本中，200、400、800 个账号分别读 600、1,200、2,400 行，每次都返回 0 个账号。现有索引已经消除了逐账号扫描事实表的问题。后续可按已检查的账号范围推进游标，定期回扫旧区间，并为失败项保留重试机会。[补偿查询和游标](../packages/api/src/services/registration-conversion-recovery.ts) |
+
+### 用量、连接与验证
+
+重新读取 11 月 24 至 30 日 UTC 的完整七天指标。Web 有 14,999 次调用、40,187 次子请求，API 有 42,781 次调用，两个 Worker 的执行错误均为 0。D1 读取 14,497,761 行、写入 4,777 行。上轮同窗查询归因中，旧版注册补偿占 80.7% 的读取。该优化在开发分支，实际节省需待相应版本上线后按同一口径复测。11 月媒体桶日峰均值约 0.322 GB；当前优先减少缩略图传输和 D1 扫描。实付金额仍需账号账单确认。[D1 计价](https://developers.cloudflare.com/d1/platform/pricing/) · [Workers 计价](https://developers.cloudflare.com/workers/platform/pricing/) · [R2 计价](https://developers.cloudflare.com/r2/pricing/)
+
+本次 Cloudflare 身份查询正常，三个可见账号中只有一个账号的 D1 编号匹配当前项目。使用该账号读取 Workers 部署、D1 汇总和 Analytics 均成功。此前的重新授权提示出现在账单接口，现有证据无法确认令牌过期或两个连接冲突。开发工作区剩余的直接依赖大版本是 H3 2 和 TypeScript 7，保留上文已核实的框架兼容范围。[Cloudflare MCP 授权说明](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/)
+
+已在本地 D1 从空库执行至 `0120`，共 120 份迁移，外键检查为 0 个问题。开发工作区通过 1,110 项 API 测试、305 项 Web 单元测试和 21 项共享包测试。修复分支通过 60 项定向 API 测试和 2 项 Chromium 浏览器用例，覆盖规则入口开关和 `/about` 永久重定向。两个工作区的 API 类型检查及 Nuxt 生产构建均通过。上述重试、草稿和缓存问题使用额外的本地用例单独验证。
