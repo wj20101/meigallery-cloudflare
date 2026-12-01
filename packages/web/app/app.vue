@@ -36,7 +36,7 @@ useHead(() => ({
         { rel: 'icon', href: siteIcon.value },
         { rel: 'shortcut icon', href: siteIcon.value },
         { rel: 'apple-touch-icon', href: siteIcon.value },
-      ]
+      ] as const
       : []),
   ],
   script: route.path === '/'

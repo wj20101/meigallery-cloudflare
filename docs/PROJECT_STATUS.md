@@ -4,6 +4,12 @@
 
 本文件只记录当前状态。历史变更以 Git、PR、tag 和 `docs/releases/` 为准。
 
+## 2026-12-01 生产基线框架补丁
+
+- 已基于线上 `f34f2b9` 更新 Hono 与 Nuxt，并同步 Vue、Vue Router、Nuxt UI 和 Tailwind CSS 的同主版本依赖。此次补丁独立于开发分支的 D1 迁移。
+- 已更新构建链 glob 与 minimatch 的版本约束，并重算兼容的传递依赖。与基线相比，生产依赖树的 6 项严重、44 项高危、48 项中危及 14 项低危公告均已清除（按 2026-12-01 npm 公告快照）。
+- 补丁分支已通过 API 895 项、Web 297 项、共享包 13 项及浏览器 52 项回归，前后端类型检查、两个 Worker 模拟打包和本地 workerd 的 Service Binding 续期验证通过。
+
 ## 技术栈
 
 - pnpm monorepo。

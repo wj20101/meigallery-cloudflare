@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@meigallery/shared": "workspace:*",
-    "hono": "^4.12.29"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260712.1",
