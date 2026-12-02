@@ -37,6 +37,7 @@ export default defineNuxtConfig({
   // 路由规则：管理后台使用 CSR
   routeRules: {
     '/**': { headers: WEB_SECURITY_HEADERS },
+    '/about': { redirect: { to: '/rules', statusCode: 301 } },
     '/admin/**': { ssr: false, headers: WEB_SECURITY_HEADERS },
     '/admin/attribution/duplicates': { redirect: '/admin/attribution', ssr: false, headers: WEB_SECURITY_HEADERS },
   },

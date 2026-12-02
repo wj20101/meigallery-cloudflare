@@ -10,6 +10,24 @@ import { MEDIA_ACCESS_TTL } from '@meigallery/shared/constants'
 
 export const mediaRoutes = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 
+function hasObjectBody(object: R2Object): object is R2ObjectBody {
+  return 'body' in object
+}
+
+async function servePublicObject(
+  c: MediaAccessContext, key: string, contentType: string, cacheControl: string, missing = '文件不存在',
+) {
+  const validator = c.req.header('If-None-Match')
+  const object = validator
+    ? await c.env.R2.get(key, { onlyIf: new Headers({ 'If-None-Match': validator }) })
+    : await c.env.R2.get(key)
+  if (!object) return c.json({ statusCode: 404, message: missing }, 404)
+  const headers = new Headers({ 'Cache-Control': cacheControl, ETag: object.httpEtag })
+  if (!hasObjectBody(object)) return new Response(null, { status: 304, headers })
+  headers.set('Content-Type', object.httpMetadata?.contentType || contentType)
+  return new Response(object.body, { headers })
+}
+
 /**
  * GET /api/media/public/* - 公开 R2 对象访问（头像等）
  * 仅允许 avatars/ 前缀
@@ -24,17 +42,7 @@ mediaRoutes.get('/public/*', async (c) => {
     return c.json({ statusCode: 403, message: '不允许访问该路径' }, 403)
   }
 
-  const object = await c.env.R2.get(path)
-  if (!object) {
-    return c.json({ statusCode: 404, message: '文件不存在' }, 404)
-  }
-
-  const headers = new Headers()
-  headers.set('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream')
-  headers.set('Cache-Control', 'public, max-age=86400')
-  headers.set('ETag', object.httpEtag)
-
-  return new Response(object.body, { headers })
+  return servePublicObject(c, path, 'application/octet-stream', 'public, max-age=86400')
 })
 
 /**
@@ -67,17 +75,7 @@ mediaRoutes.get('/cover/:galleryId', async (c) => {
     return c.json({ statusCode: 404, message: '封面不存在' }, 404)
   }
 
-  const object = await c.env.R2.get(gallery.cover_key)
-  if (!object) {
-    return c.json({ statusCode: 404, message: '封面文件不存在' }, 404)
-  }
-
-  const headers = new Headers()
-  headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg')
-  headers.set('Cache-Control', 'public, max-age=86400') // 缓存 1 天
-  headers.set('ETag', object.httpEtag)
-
-  return new Response(object.body, { headers })
+  return servePublicObject(c, gallery.cover_key, 'image/jpeg', 'public, max-age=86400', '封面文件不存在')
 })
 
 /**
@@ -122,25 +120,14 @@ mediaRoutes.get('/:assetId/thumbnail', async (c) => {
 
   const imageResizingEnabled = c.env.IMAGE_RESIZING_ENABLED === 'true'
 
-  const fallbackOriginal = async () => {
-    const object = await c.env.R2.get(asset.r2_key!)
-    if (!object) return c.json({ statusCode: 404, message: '文件不存在' }, 404)
+  const originalKey = asset.r2_key
+  const fallbackOriginal = () => servePublicObject(c, originalKey, 'image/jpeg',
+    imageResizingEnabled ? 'public, max-age=60, must-revalidate' : 'public, max-age=604800')
 
-    const headers = new Headers()
-    headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg')
-    headers.set('Cache-Control', 'public, max-age=604800')
-    headers.set('ETag', object.httpEtag)
-
-    return new Response(object.body, { headers })
-  }
-
-  if (imageResizingEnabled) {
-    // Cloudflare Images Transformations：通过内部 URL 自请求 + cf.image 实时缩放。
-    const originUrl = new URL(c.req.url)
-    originUrl.pathname = `/api/media/raw/${assetId}`
-    originUrl.search = ''
-
+  if (imageResizingEnabled && c.env.IMAGE_RESIZING_ORIGIN) {
     try {
+      // Service Binding 的内部主机名不能直接作为图片转换的回源地址。
+      const originUrl = new URL(`/api/media/raw/${encodeURIComponent(assetId)}`, c.env.IMAGE_RESIZING_ORIGIN)
       const resized = await fetch(originUrl.toString(), {
         cf: {
           image: {
@@ -153,11 +140,24 @@ mediaRoutes.get('/:assetId/thumbnail', async (c) => {
       })
 
       if (!resized.ok) {
+        await resized.body?.cancel()
         return fallbackOriginal()
       }
 
       const headers = new Headers(resized.headers)
       headers.set('Cache-Control', 'public, max-age=604800')
+      // 回源和转换服务可能给出相同的标签，客户端验证的是所选图片变体。
+      const sourceTag = headers.get('ETag')
+      const variantTag = sourceTag?.match(/^(W\/)?"([^"]*)"$/u)
+      if (variantTag) headers.set('ETag', `${variantTag[1] ?? ''}"webp-${thumbnailWidth}-${variantTag[2]}"`)
+      else headers.delete('ETag')
+      const validators = c.req.header('If-None-Match')?.trim()
+      const tag = headers.get('ETag')?.replace(/^W\//u, '')
+      if (validators === '*' || (tag && validators?.match(/"[^"]*"/gu)?.includes(tag))) {
+        await resized.body?.cancel()
+        headers.delete('Content-Length')
+        return new Response(null, { status: 304, headers })
+      }
       return new Response(resized.body, { headers })
     } catch {
       return fallbackOriginal()

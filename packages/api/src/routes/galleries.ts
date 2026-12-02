@@ -12,10 +12,6 @@ export const galleryRoutes = new Hono<{ Bindings: Bindings; Variables: Variables
 
 type GalleryContext = Context<{ Bindings: Bindings; Variables: Variables }>
 
-function mutationChanged(result: { meta?: { changes?: number } }) {
-  return (result.meta?.changes ?? 0) > 0
-}
-
 const VIEW_COUNT_TTL_SECONDS = 60 * 60
 const VIEW_COUNT_CLEANUP_INTERVAL_MS = 60_000
 const recentViewCounts = new Map<string, number>()
@@ -183,87 +179,37 @@ galleryRoutes.get('/', cacheControl(60), async (c) => {
   return c.json({ data, total, page, pageSize, hasMore })
 })
 
-/**
- * POST /api/galleries/:id/like - 点赞图库
- */
-galleryRoutes.post('/:id/like', async (c) => {
+/** 点赞关系、计数和返回值在同一个 D1 事务内处理。 */
+galleryRoutes.on(['POST', 'DELETE'], '/:id/like', async (c) => {
+  const liked = c.req.method === 'POST'
   const userId = c.get('userId')
   if (!userId) {
-    return c.json({ statusCode: 401, message: '请先登录后再点赞' }, 401)
+    return c.json({ statusCode: 401, message: liked ? '请先登录后再点赞' : '请先登录后再操作' }, 401)
   }
 
-  const galleryId = c.req.param('id')
   const db = c.env.DB
-
-  const gallery = await db
-    .prepare(`SELECT id, like_count FROM galleries WHERE id = ? AND status = 'published'`)
-    .bind(galleryId)
-    .first<{ id: string; like_count: number }>()
-
-  if (!gallery) {
-    return c.json({ statusCode: 404, message: '图库不存在' }, 404)
-  }
-
-  const createdAt = new Date().toISOString()
-  const likeResult = await db
-    .prepare(`INSERT OR IGNORE INTO gallery_likes (id, gallery_id, user_id, created_at) VALUES (?, ?, ?, ?)`)
-    .bind(crypto.randomUUID(), gallery.id, userId, createdAt)
-    .run()
-
-  if (mutationChanged(likeResult)) {
-    await db
-      .prepare('UPDATE galleries SET like_count = like_count + 1 WHERE id = ?')
-      .bind(gallery.id)
-      .run()
-  }
-
-  const latest = await db
-    .prepare('SELECT like_count FROM galleries WHERE id = ?')
-    .bind(gallery.id)
-    .first<{ like_count: number }>()
-
-  return c.json({ likeCount: latest?.like_count ?? gallery.like_count, likedByMe: true })
-})
-
-/**
- * DELETE /api/galleries/:id/like - 取消点赞图库
- */
-galleryRoutes.delete('/:id/like', async (c) => {
-  const userId = c.get('userId')
-  if (!userId) {
-    return c.json({ statusCode: 401, message: '请先登录后再操作' }, 401)
-  }
-
   const galleryId = c.req.param('id')
-  const db = c.env.DB
+  const relation = liked
+    ? db.prepare(`
+        INSERT INTO gallery_likes (id, gallery_id, user_id, created_at)
+        SELECT ?, id, ?, ? FROM galleries WHERE id = ? AND status = 'published'
+        ON CONFLICT(gallery_id, user_id) DO NOTHING
+      `).bind(crypto.randomUUID(), userId, new Date().toISOString(), galleryId)
+    : db.prepare(`
+        DELETE FROM gallery_likes WHERE user_id = ? AND gallery_id = ?
+          AND EXISTS (SELECT 1 FROM galleries WHERE id = ? AND status = 'published')
+      `).bind(userId, galleryId, galleryId)
 
-  const gallery = await db
-    .prepare(`SELECT id, like_count FROM galleries WHERE id = ? AND status = 'published'`)
-    .bind(galleryId)
-    .first<{ id: string; like_count: number }>()
-
-  if (!gallery) {
-    return c.json({ statusCode: 404, message: '图库不存在' }, 404)
-  }
-
-  const unlikeResult = await db
-    .prepare('DELETE FROM gallery_likes WHERE gallery_id = ? AND user_id = ?')
-    .bind(gallery.id, userId)
-    .run()
-
-  if (mutationChanged(unlikeResult)) {
-    await db
-      .prepare('UPDATE galleries SET like_count = CASE WHEN like_count > 0 THEN like_count - 1 ELSE 0 END WHERE id = ?')
-      .bind(gallery.id)
-      .run()
-  }
-
-  const latest = await db
-    .prepare('SELECT like_count FROM galleries WHERE id = ?')
-    .bind(gallery.id)
-    .first<{ like_count: number }>()
-
-  return c.json({ likeCount: latest?.like_count ?? gallery.like_count, likedByMe: false })
+  const [, , snapshot] = await db.batch<{ like_count: number }>([
+    relation,
+    // changes() 只读取本事务上一条语句的变更数，保留原有人气基线。
+    db.prepare('UPDATE galleries SET like_count = MAX(0, like_count + ?) WHERE id = ? AND changes() = 1')
+      .bind(liked ? 1 : -1, galleryId),
+    db.prepare("SELECT like_count FROM galleries WHERE id = ? AND status = 'published'").bind(galleryId),
+  ])
+  const gallery = snapshot?.results[0]
+  if (!gallery) return c.json({ statusCode: 404, message: '图库不存在' }, 404)
+  return c.json({ likeCount: gallery.like_count, likedByMe: liked })
 })
 
 /**

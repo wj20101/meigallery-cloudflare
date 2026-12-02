@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { Headers as MiniflareHeaders, Miniflare } from 'miniflare'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Bindings, Variables } from '../index'
 import { mediaRoutes } from './media'
@@ -35,6 +36,7 @@ function createThumbnailEnv(options: {
 
   return {
     IMAGE_RESIZING_ENABLED: options.imageResizingEnabled,
+    IMAGE_RESIZING_ORIGIN: 'https://media-source.example',
     STREAM_ACCOUNT_ID: options.streamAccountId,
     STREAM_API_TOKEN: options.streamApiToken,
     DB: {
@@ -175,7 +177,7 @@ describe('公开媒体访问', () => {
     expect(res.headers.get('Content-Type')).toBe('image/png')
   })
 
-  it('请求 w=800 时使用无 query 的 raw URL 和 480 宽度执行图片转换', async () => {
+  it('经内部绑定请求时从配置的公开源生成固定 480 像素缩略图', async () => {
     const app = createApp()
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('resized', {
       status: 200,
@@ -183,14 +185,16 @@ describe('公开媒体访问', () => {
     }))
 
     const res = await app.request(
-      '/api/media/asset-1/thumbnail?w=800',
+      'https://api.internal/api/media/asset-1/thumbnail?w=800',
       {},
       createThumbnailEnv({ imageResizingEnabled: 'true' }),
     )
 
     expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
     const [url, init] = fetchMock.mock.calls[0]
     const originUrl = new URL(url.toString())
+    expect(originUrl.origin).toBe('https://media-source.example')
     expect(originUrl.pathname).toBe('/api/media/raw/asset-1')
     expect(originUrl.search).toBe('')
     expect((init as { cf?: { image?: { width?: number } } }).cf?.image?.width).toBe(480)
@@ -236,7 +240,7 @@ describe('公开媒体访问', () => {
     expect(res.status).toBe(404)
   })
 
-  it('图片转换返回非 ok 时回退原图并返回 200', async () => {
+  it('图片转换暂时失败时仅短暂缓存原图', async () => {
     const app = createApp()
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
@@ -253,7 +257,51 @@ describe('公开媒体访问', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=60, must-revalidate')
+  })
+
+  it('R2 原图按 ETag 返回 304，内容更新和转换恢复后返回对应的新图片', async () => {
+    const runtime = new Miniflare({ modules: true, script: 'export default {}', r2Buckets: ['R2'] })
+    try {
+      // Miniflare 的绑定代理使用自身的 Headers 构造函数序列化条件请求。
+      vi.stubGlobal('Headers', MiniflareHeaders)
+      const bucket = await runtime.getR2Bucket('R2')
+      const key = 'originals/gallery-1/asset-1.jpg'
+      await bucket.put(key, new Uint8Array(128 * 1024))
+      const env = { ...createThumbnailEnv({ imageResizingEnabled: 'true' }), R2: bucket } as unknown as Bindings
+      const app = createApp()
+      const read = (validator?: string) => app.request('/api/media/asset-1/thumbnail',
+        { headers: validator ? { 'If-None-Match': validator } : {} }, env)
+      const transform = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 503 }))
+      const first = await read()
+      expect((await first.arrayBuffer()).byteLength).toBe(128 * 1024)
+      const tag = first.headers.get('ETag')!
+      for (const validator of [tag, `"other", W/${tag}`, '*']) {
+        const cached = await read(validator)
+        expect(cached.status).toBe(304)
+        expect(cached.headers.get('Cache-Control')).toBe('public, max-age=60, must-revalidate')
+        expect(cached.headers.get('ETag')).toBe(tag)
+        expect(cached.body).toBeNull()
+      }
+      await bucket.put(key, '更新的原图')
+      const changed = await read(tag)
+      expect(changed.status).toBe(200)
+      expect(await changed.text()).toBe('更新的原图')
+      const changedTag = changed.headers.get('ETag')!
+      transform.mockImplementation(async () => new Response('转换结果', { headers: { 'Content-Type': 'image/webp', ETag: changedTag } }))
+      const resized = await read(changedTag)
+      expect(resized.status).toBe(200)
+      expect(await resized.text()).toBe('转换结果')
+      const resizedTag = resized.headers.get('ETag')!
+      expect(resizedTag).not.toBe(changedTag)
+      const cached = await read(`W/${resizedTag}`)
+      expect(cached.status).toBe(304)
+      expect(cached.headers.get('Cache-Control')).toBe('public, max-age=604800')
+      expect(cached.body).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+      await runtime.dispose()
+    }
   })
 
   it('图片转换抛异常时回退原图并返回 200', async () => {
@@ -268,7 +316,7 @@ describe('公开媒体访问', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=60, must-revalidate')
   })
 
   it('未启用图片转换时直接回退原图', async () => {

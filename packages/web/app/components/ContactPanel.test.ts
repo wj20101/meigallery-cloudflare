@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Suspense, computed, h, ref } from 'vue'
+import { Suspense, h, ref } from 'vue'
 import ContactPanel from './ContactPanel.vue'
 
 const nuxtLinkStub = {
@@ -33,11 +33,8 @@ async function mountPanel() {
   const trackContact = vi.fn()
   const trackAnalytics = vi.fn()
 
-  vi.stubGlobal('useContactMethods', () => ({
-    contactMethods,
-    fetchContactMethods: vi.fn().mockResolvedValue(undefined),
-    hasContactMethods: computed(() => contactMethods.value.length > 0),
-  }))
+  vi.stubGlobal('useRoute', () => ({ path: '/' }))
+  vi.stubGlobal('useContactMethods', () => ({ data: contactMethods, status: ref('success'), refresh: vi.fn() }))
   vi.stubGlobal('useSiteSettings', () => ({
     rulesEntryEnabled: ref(true),
     rulesEntryTitle: ref('入站规则'),

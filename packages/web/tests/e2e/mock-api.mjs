@@ -117,6 +117,8 @@ const user = {
   membershipName: 'SVIP',
 }
 
+let contactMode = 'available'
+let contactReads = 0
 const contactMethods = [
   {
     id: 'contact-1',
@@ -853,8 +855,14 @@ function handleApi(req, res) {
 
   if (url.pathname === '/api/health') return json(res, { ok: true })
   if (url.pathname === '/api/test/reset' && req.method === 'POST') {
+    contactMode = 'available'
+    contactReads = 0
     resetPublicSettings()
     return json(res, { ok: true })
+  }
+  if (url.pathname === '/api/test/contact-methods') {
+    if (req.method === 'POST') contactMode = url.searchParams.get('mode') ?? 'available'
+    return json(res, { reads: contactReads })
   }
   if (url.pathname === '/api/test/admin-analytics-empty' && req.method === 'PATCH') {
     readJsonBody(req)
@@ -971,7 +979,11 @@ function handleApi(req, res) {
           : {})
       : json(res, { statusCode: 401, message: '未登录', code: 'AUTH_REQUIRED' }, 401)
   }
-  if (url.pathname === '/api/contact-methods') return json(res, { data: contactMethods })
+  if (url.pathname === '/api/contact-methods') {
+    contactReads++
+    if (contactMode === 'offline') return json(res, { message: '联系方式暂时不可用' }, 503)
+    return json(res, { data: contactMode === 'empty' ? [] : contactMethods })
+  }
   if (url.pathname.startsWith('/api/invites/') && url.pathname.endsWith('/status')) {
     const code = decodeURIComponent(url.pathname.replace('/api/invites/', '').replace('/status', ''))
     if (code === 'TESTCODE') {

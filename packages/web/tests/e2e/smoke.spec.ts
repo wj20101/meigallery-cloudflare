@@ -180,7 +180,7 @@ test.describe('核心页面 smoke', () => {
     await request.post(`${apiURL}/api/test/reset`)
   })
 
-  test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request }) => {
+  test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request, baseURL }) => {
     const response = await request.get('/')
     const html = await response.text()
 
@@ -189,11 +189,48 @@ test.describe('核心页面 smoke', () => {
     expect(html).toContain('<meta name="description" content="Playwright smoke 测试站点">')
     expect(html).toContain('<meta property="og:title" content="测试站点 OG 标题">')
     expect(html).toContain('<meta property="og:description" content="测试站点 OG 描述">')
-    expect(html).toContain('<link rel="canonical" href="http://127.0.0.1:3100/">')
+    expect(html).toContain(`<link rel="canonical" href="${new URL('/', baseURL).href}">`)
     expect(html).toContain('<script type="application/ld+json"')
     expect(html).toContain('"@type":"WebSite"')
     expect(html).toContain('"@type":"Organization"')
     expect(html).not.toContain('<title>MeiGallery - 精选写真图库</title>')
+  })
+
+  test('个人中心的规则入口使用后台配置并随开关隐藏', async ({ page, request, baseURL }) => {
+    await request.patch(`${apiURL}/api/admin/settings`, { data: {
+      rules_entry_enabled: 'true',
+      rules_entry_title: '浏览须知',
+      rules_page_url: '/rules?from=profile',
+      rules_page_title: '图库使用说明',
+    } })
+    await page.context().addCookies([{ name: 'mei_session', value: 'mock-session', url: baseURL!, httpOnly: true }])
+    await page.goto('/user')
+
+    const profile = page.getByRole('main')
+    const entry = profile.getByRole('link', { name: /浏览须知/ })
+    await expect(profile.getByRole('link', { name: /关于我们/ })).toHaveCount(0)
+    await expect(entry).toHaveAttribute('href', '/rules?from=profile')
+    await entry.click()
+    await expect(page).toHaveURL(/\/rules\?from=profile$/)
+    await expect(page.getByRole('heading', { level: 1, name: '图库使用说明' })).toBeVisible()
+
+    await request.patch(`${apiURL}/api/admin/settings`, { data: { rules_entry_enabled: 'false' } })
+    await page.goto('/user')
+    await expect(page.getByRole('heading', { name: '会员权益' })).toBeVisible()
+    await expect(entry).toHaveCount(0)
+  })
+
+  test('旧的关于页书签永久跳转到可直接刷新的公开规则页', async ({ page, request }) => {
+    await request.patch(`${apiURL}/api/test/auth`, { data: { authenticated: false } })
+    const redirect = await request.get('/about', { maxRedirects: 0 })
+    expect(redirect.status()).toBe(301)
+    expect(redirect.headers().location).toBe('/rules')
+
+    await page.goto('/about')
+    await expect(page).toHaveURL(/\/rules$/)
+    const response = await page.reload()
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: '入站规则' })).toBeVisible()
   })
 
   test('编码后的中文图库链接可直接 SSR 渲染', async ({ page }) => {
@@ -563,6 +600,7 @@ test.describe('核心页面 smoke', () => {
 
   test('签名广告来源上下文通过 Web 同源代理转发且不出现授权界面', async ({ request, page }) => {
     await request.patch(`${apiURL}/api/test/auth`, { data: { authenticated: false } })
+    await page.route('https://connect.facebook.net/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }))
     const protectedRequestUrls: string[] = []
     page.on('request', (browserRequest) => {
       if (/\/api\/(ad-attribution|conversions\/events|auth\/register|me)$/.test(new URL(browserRequest.url()).pathname)) {
@@ -571,7 +609,7 @@ test.describe('核心页面 smoke', () => {
     })
 
     await page.goto('/register?invite=TESTCODE&fbclid=fb-proxy-test')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
     await expect(page.getByText(/营销追踪|允许效果分析|拒绝营销分析/)).toHaveCount(0)
 
     await page.getByRole('button', { name: '打开联系方式' }).click()
@@ -598,7 +636,7 @@ test.describe('核心页面 smoke', () => {
 
     await request.post(`${apiURL}/api/test/context-protected-requests/clear`)
     await page.reload()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
 
     const reloadPayload = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
     const reloadSessionRequests = reloadPayload.contextProtectedRequests.filter((item: { endpoint?: string }) => item.endpoint === '/api/me')
@@ -611,7 +649,9 @@ test.describe('核心页面 smoke', () => {
     const renewedSessionRequests = renewedPayload.contextProtectedRequests.filter((item: { endpoint?: string }) => item.endpoint === '/api/me')
     expect(renewedSessionRequests.length).toBeGreaterThan(0)
     expect(renewedSessionRequests.every((item: { cookie?: string }) => item.cookie?.includes('mei_session=renewed-session'))).toBe(true)
-    expect(protectedRequestUrls.length).toBeGreaterThanOrEqual(4)
+    expect(protectedRequestUrls.map(url => new URL(url).pathname)).toEqual(expect.arrayContaining([
+      '/api/conversions/events', '/api/auth/register', '/api/me',
+    ]))
     expect(protectedRequestUrls.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true)
     expect(protectedRequestUrls.some(url => url.includes('meigallery-api-dev.wajie.workers.dev'))).toBe(false)
   })

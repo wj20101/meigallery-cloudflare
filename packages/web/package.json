@@ -15,22 +15,22 @@
   },
   "dependencies": {
     "@meigallery/shared": "workspace:*",
-    "@nuxt/ui": "^4.9.0",
+    "@nuxt/ui": "^4.13.1",
     "h3": "^1.15.11",
-    "nuxt": "^4.4.8",
-    "tailwindcss": "^4.3.2",
-    "vue": "^3.5.39",
-    "vue-router": "^5.1.0"
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20260712.1",
-    "@playwright/test": "^1.61.1",
-    "@vitejs/plugin-vue": "^6.0.7",
-    "@vue/test-utils": "^2.4.11",
-    "happy-dom": "^20.10.6",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@playwright/test": "^1.65.2",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10",
-    "vue-tsc": "3.3.7",
-    "wrangler": "^4.110.0"
+    "vitest": "^5.1.2",
+    "vue-tsc": "3.3.14",
+    "wrangler": "^4.170.0"
   }
 }
