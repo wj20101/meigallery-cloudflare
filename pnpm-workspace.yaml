@@ -4,6 +4,5 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   sharp: true
-  'tar@https://codeload.github.com/isaacs/node-tar/tar.gz/2b84c67bac8cf20a9a90f12729944112c2de062e': true
   vue-demi: true
   workerd: true

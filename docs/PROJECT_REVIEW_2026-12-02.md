@@ -22,7 +22,7 @@
 | P3 · 缩略图回退响应忽略条件请求 | 本地实际 Web、API 和 R2 连通测试中，图片转换持续返回 503。第一次取回 131,072 字节的公开原图，第二次带相同 `If-None-Match` 到达 Worker 后仍返回 200 和 131,072 字节。恢复转换后，同一地址返回 WebP。 | 在选定返回原图后校验对应的 ETag，匹配时返回 304 空响应。覆盖原图未变、原图更新、转换恢复三种情况，转换恢复时应返回新变体。[缩略图处理](../packages/api/src/routes/media.ts) · [R2 条件读取](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/#r2conditional) |
 | P3 · 已应用旧版 `0120` 的库缺少分页索引 | 用 Wrangler 本地执行旧提交 `acc49c87` 的 `0120`，再换回当前迁移目录。Wrangler 只列出并执行了 `0121`。相同的无状态筛选分页查询在旧库使用临时排序，在从头执行的对照库直接使用 `idx_marketing_landing_pages_workspace_updated`。两个库的迁移文件名账本相同。 | 为已执行旧 `0120` 的库增加向前迁移，并核对部署脚本的迁移截止编号。验收两条升级路径得到同一索引和查询计划。当前远端两库均尚未执行 `0120`。[索引定义](../packages/api/migrations/0120_marketing_landing_page_stage_a.sql) · [D1 迁移记录](https://developers.cloudflare.com/d1/reference/migrations/) |
 
-按 npm 当前稳定标签，本地直接依赖另有三个版本差异。Playwright 可由 1.65.1 升至 1.65.2。H3 2.0.8 和 TypeScript 7.0.2 属跨主版本升级，当前 Nitro 声明 H3 `^1.15.11`，现用 TypeScript 静态检查工具声明 `>=4.8.4 <6.1.0`。
+首次复核时，按 npm 当时的稳定标签，本地直接依赖另有三个版本差异。Playwright 可由 1.65.1 升至 1.65.2。H3 2.0.8 和 TypeScript 7.0.2 属跨主版本升级，当前 Nitro 声明 H3 `^1.15.11`，现用 TypeScript 静态检查工具声明 `>=4.8.4 <6.1.0`。
 
 ## 修复前的验证范围
 
@@ -41,8 +41,39 @@
 | P3 · 缩略图传输 | R2 对已授权原图按 ETag 条件读取，WebP 使用独立标签。回退原图缓存 60 秒，成功转换缓存七天。 | 131,072 字节原图复验返回 304、响应体为 0 字节。原图变化以及图片转换恢复后均返回 200 和对应的新内容。 |
 | P3 · 历史库分页 | 恢复初版 `0120`，通过独立的 `0122` 向前创建分页索引，部署编排同步到 `0122`。 | 历史库补齐索引后，分页查询计划由临时排序转为索引扫描。已有索引的库可重复执行同一条建索引语句。 |
 
-完整依赖和生产依赖的 npm 审计均余一项高危 `GHSA-25mm-r35j-6hgm`。所固定的 `tar` 是维护者安全修复 `73b352e0` 的后续提交，保留旧的 Node 流接口，其包元数据仍声明 7.5.24。审计结果按原样保留。核对依赖时可同时复查提交、锁文件完整性和实际归档调用。[维护者安全修复](https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2) · [固定源码与安全修复的差异](https://github.com/isaacs/node-tar/compare/73b352e0010d6c99794ea7374800816a46d3bdb2...2b84c67bac8cf20a9a90f12729944112c2de062e) · [tar 公告](https://github.com/advisories/GHSA-25mm-r35j-6hgm)
+在首次修复提交 `401cfdbc` 上，完整依赖和生产依赖的 npm 审计均余一项高危 `GHSA-25mm-r35j-6hgm`。所固定的 `tar` 是维护者安全修复 `73b352e0` 的后续提交，保留旧的 Node 流接口，其包元数据仍声明 7.5.24。[维护者安全修复](https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2) · [固定源码与安全修复的差异](https://github.com/isaacs/node-tar/compare/73b352e0010d6c99794ea7374800816a46d3bdb2...2b84c67bac8cf20a9a90f12729944112c2de062e) · [tar 公告](https://github.com/advisories/GHSA-25mm-r35j-6hgm)
 
-首次从源码安装时还会使用 `tar` 自己的开发工具。对该提交的独立 npm 锁文件审计，开发依赖有 3 项高危、4 项中危、1 项低危，排除开发依赖后为 0 项。这组结果属于上游源码构建阶段。[上游锁文件](https://github.com/isaacs/node-tar/blob/2b84c67bac8cf20a9a90f12729944112c2de062e/package-lock.json)
+该提交首次从 Git 源安装时会使用 `tar` 自己的开发工具。对该提交的独立 npm 锁文件审计，开发依赖有 3 项高危、4 项中危、1 项低危，排除开发依赖后为 0 项。这组结果属于上游源码构建阶段。[上游锁文件](https://github.com/isaacs/node-tar/blob/2b84c67bac8cf20a9a90f12729944112c2de062e/package-lock.json)
 
 修复后的开发主线通过 1,580 项回归，其中 API 1,116 项、Web 单元 306 项、共享包 21 项、脚本及迁移 74 项、浏览器 63 项。独立原型按自己的锁文件构建后另通过 9 项。ESLint、三个包的类型检查、Nuxt 生产构建与两个 Worker 的 Wrangler 模拟打包均通过。实测在本地打包的 Web 和 API 之间走 Service Binding，并连通 D1 和 R2，会员图带条件头仍返回 403。生产发布另行安排。
+
+## 归档工具与全部锁定版本复核
+
+开发修复基线为 `401cfdbc`，对应的独立生产候选基线为 `a25c2fba`。Nuxt 4.7.1 经 Nitro 2.14.0、`@vercel/nft@1.11.18` 引入 `@mapbox/node-pre-gyp@2.0.3`。该安装器仍声明 `tar ^7.4.0`。旧 Git 提交包含维护者的安全修复，但声明版本 7.5.24 仍在公告范围内。冷装 Git 依赖还要编译上游源码，旧源码锁文件单独审计有 3 项高危、4 项中危、1 项低危。[安全公告](https://github.com/advisories/GHSA-25mm-r35j-6hgm) · [上游安装器升级提案](https://github.com/mapbox/node-pre-gyp/pull/1030)
+
+安装器现从 npm 直接安装 `tar@8.0.5`。空存储冻结安装得到的解析器与官方发布归档逐文件一致，发布包有现成的 CommonJS 和 ESM 产物，运行依赖为零。旧 Git 源及其构建授权已移除。pnpm 将调用方迁移精确绑定到 Mapbox 2.0.3。安装器按新版 API 等待打包与解包，同时将 HTTP 客户端升至 3.3.2，以便定长响应中断时收到错误。回归使用可加载的原生二进制，覆盖本地文件、公开下载、模拟认证下载、续装、更新失败回滚及 Nitro 文件追踪。上游正式版完成同一迁移后，可凭这组回归移除本地维护的调用方差异。[tar 正式发行](https://github.com/isaacs/node-tar/releases/tag/v8.0.5) · [调用方迁移](../patches/@mapbox__node-pre-gyp@2.0.3.patch) · [安装回归](../scripts/node-pre-gyp-archive.test.mjs)
+
+按 npm 官方注册表核对了两份锁文件的直接、传递和跨平台可选包。最终主锁有 905 个包版本，完整与生产审计各为 0 项。独立原型的包版本数由 115 降到 47，审计为 0 项。另行核对的包管理器 `pnpm@10.34.9` 也无已知安全公告。
+
+| 范围 | 版本决定 |
+| --- | --- |
+| 主项目工具 | pnpm 10.34.4 → 10.34.9，Playwright 1.65.1 → 1.65.2，三个工作区的 Workers 类型同步至 5.20261201.1。Node 版本下限与已安装的 Nuxt 一致，22.x 从 22.22.3 起，24.x 从 24.15.0 起。 |
+| CI | 两个验证任务均升级到 `actions/setup-node@v7`，checkout 与 upload-artifact 已在 7.x。本地使用正式版 v7.1.0 的主入口和清理入口，按工作流输入成功选择 Node 24.18.0。[setup-node 发布记录](https://github.com/actions/setup-node/releases/tag/v7.1.0) |
+| 显式锁定 | 两条 Miniflare 链均使用 sharp 0.35.6。API 的 D1 测试继续用 Miniflare 稳定版 4.20260730.0，Wrangler 使用其指定的模拟器和 workerd。Undici 7.30.2 是 7.x 最新版，ws 8.23.1 与 minimatch 11.0.10 均为稳定标签。glob 14.0.7 满足 NFT 的 14.x 范围。Vitest、覆盖率插件和 vue-tsc 已与现有工具链兼容。 |
+| 主版本约束 | 直接依赖中，H3 1.15.11 满足 Nitro 的 1.x 要求，TypeScript 6.0.3 满足 typescript-eslint 的 `>=4.8.4 <6.1.0`。pnpm 保留 10.x，跨主版本还涉及存储、依赖配置与安装策略迁移。[pnpm 迁移说明](https://pnpm.io/blog/releases/11.0) |
+| 独立原型 | React 与 React DOM 同步到 19.3.1，Vite 8.4.0 搭配 React 插件 6.3.0，lucide-react 升至 1.85.0。原型 9 项测试、构建和 Chromium 开发及生产预览交互均通过。 |
+
+安装输出另有 `node-domexception@1.0.0` 的上游弃用提示。Wrangler 的 Cloudflare SDK 经 formdata-node 引入它，node-fetch 的 fetch-blob 也使用它。该包的最新版本同样已被维护者标记弃用。npm 安全审计对这条链报告 0 项。[上游包说明](https://www.npmjs.com/package/node-domexception)
+
+Nuxt 4.7.1 的 Vite 构建器仍为客户端和服务端生成已弃用的 `css.devSourcemap` 选项，生成的路由表也会同时静态及动态引用同一占位组件。当前稳定版仍会输出这两类构建提示。独立原型在 macOS 冷装时，npm 另会提示跳过可选的 fsevents 安装脚本，发布包自带该平台的原生文件，已用实际 Vite 开发预览验证。
+
+| 核对的锁文件 | 修复前 SHA-256 | 修复后 SHA-256 |
+| --- | --- | --- |
+| `pnpm-lock.yaml` | `26348bbcc8c9750e1899a09aa39a9d41d7d593c8b845ee52f4ab2b1fcc3cc64e` | `90caea9313e03e6177503295ce4bb01975889d77cce53983bef653bd1da50e10` |
+| `prototypes/chuhai7-template-runtime/package-lock.json` | `dbabdccbafc6cfb57552c4c7dbfc0766acb4fdb1a4bce7b2919cc35f8d76a62a` | `ea78215b6ce88d25bad0b972a8f16d49eaa99c13e6f232097e6926199b37bc16` |
+
+旧上游 Git 提交 `2b84c67b` 自带的 `package-lock.json` 摘要为 `b9ce64ce898e8cd961635c82cc4852fc399c4b38b9ff262454cc79e5d6c9eb01`。新安装直接校验 npm 发布包的 SHA-512，生产发布另行安排。
+
+归档专项回归在 Node 22.22.3、24.15.0、24.18.0、26.0.0 上通过。两条本地分支的 API 和 Web Worker 已用 Wrangler 模拟打包，输入清单及 Nitro 内外层源码映射均未包含 tar、node-fetch 或 Mapbox 安装器。
+
+开发主线通过 API 1,116 项、Web 单元 306 项、共享包 21 项、脚本及迁移 75 项、Chromium 63 项，共 1,581 项。独立生产候选对应通过 896、298、13、39、56 项，共 1,302 项。两条分支的 ESLint、三个工作区类型检查及 Nuxt 生产构建均通过。GitHub Actions 的云端执行留在下一次远端验证时进行。
