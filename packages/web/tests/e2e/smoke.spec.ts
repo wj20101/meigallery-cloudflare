@@ -180,6 +180,20 @@ test.describe('核心页面 smoke', () => {
     await request.post(`${apiURL}/api/test/reset`)
   })
 
+  test('游客首页 SSR 与水合跳过会话请求，已登录首页只验证一次', async ({ page, request, baseURL }) => {
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
+    const sessionRequests = async () => {
+      const data = await (await request.get(`${apiURL}/api/test/analytics-events`)).json()
+      return data.contextProtectedRequests.filter((item: { endpoint: string }) => item.endpoint === '/api/me')
+    }
+    expect(await sessionRequests()).toHaveLength(0)
+    await page.context().addCookies([{ name: 'mei_session', value: 'mock-session', url: baseURL!, httpOnly: true }])
+    await page.reload()
+    await expect(page.getByRole('button', { name: '打开联系方式' })).toBeVisible()
+    expect(await sessionRequests()).toHaveLength(1)
+  })
+
   test('首页 SSR 原始 HTML 的 SEO 读取公开站点设置', async ({ request, baseURL }) => {
     const response = await request.get('/')
     const html = await response.text()

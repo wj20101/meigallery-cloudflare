@@ -1,4 +1,5 @@
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { recordRegistrationFactOnly } from './conversions'
 import { REGISTRATION_RECOVERY_WINDOW_SQL, recoverRegistrationConversionFacts } from './registration-conversion-recovery'
@@ -12,7 +13,7 @@ let runtime: Miniflare
 let db: D1Database
 
 beforeAll(async () => {
-  runtime = new Miniflare({ modules: true, script: 'export default {}', d1Databases: ['DB'] })
+  runtime = createStorageRuntime('DB')
   db = (await runtime.getBindings<{ DB: D1Database }>()).DB
   await db.exec([
     'CREATE TABLE users (id INTEGER PRIMARY KEY, created_at TEXT, status TEXT DEFAULT \'active\')',

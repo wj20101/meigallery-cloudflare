@@ -1,91 +1,25 @@
 import { ANALYTICS_RETENTION } from '@meigallery/shared/constants'
 
-type AnalyticsDb = Pick<D1Database, 'prepare'>
+type AnalyticsDb = Pick<D1Database, 'prepare' | 'batch'>
 
-export interface AnalyticsAggregateResult {
-  date: string
-  steps: string[]
-}
-
-export async function aggregateAnalyticsDaily(db: AnalyticsDb, date: string): Promise<AnalyticsAggregateResult> {
+/** 删除与重算在同一事务中完成，任一语句失败时保留旧报表。 */
+export async function rebuildAnalyticsDay(db: AnalyticsDb, date: string) {
   assertDate(date)
-  await aggregateDailySources(db, date)
-  await aggregateDailyPages(db, date)
-  await aggregateSourcePages(db, date)
-  await aggregateDailyEvents(db, date)
-  await aggregateInviteDaily(db, date)
-  return { date, steps: ['sources', 'pages', 'source-pages', 'events', 'invites'] }
-}
-
-export async function aggregatePathEdges(db: AnalyticsDb, date: string): Promise<AnalyticsAggregateResult> {
-  assertDate(date)
-  await db.prepare('DELETE FROM analytics_path_edges WHERE date = ?').bind(date).run()
-  await db.prepare(`
-    INSERT INTO analytics_path_edges (
-      date, from_route, to_route, from_path, to_path, transition_count,
-      visitor_count, session_count, conversion_count, updated_at
-    )
-    WITH ordered_pages AS (
-      SELECT
-        aps.date,
-        aps.session_id,
-        aps.visitor_id,
-        aps.route_name AS from_route,
-        aps.path AS from_path,
-        LEAD(aps.route_name) OVER (
-          PARTITION BY aps.session_id
-          ORDER BY aps.first_viewed_at, aps.id
-        ) AS to_route,
-        LEAD(aps.path) OVER (
-          PARTITION BY aps.session_id
-          ORDER BY aps.first_viewed_at, aps.id
-        ) AS to_path
-      FROM analytics_page_summaries aps
-      WHERE aps.date = ?
-    )
-    SELECT
-      op.date,
-      op.from_route,
-      op.to_route,
-      MIN(op.from_path) AS from_path,
-      MIN(op.to_path) AS to_path,
-      COUNT(*) AS transition_count,
-      COUNT(DISTINCT op.visitor_id) AS visitor_count,
-      COUNT(DISTINCT op.session_id) AS session_count,
-      SUM(CASE
-        WHEN EXISTS (
-          SELECT 1
-          FROM attribution_conversion_facts AS fact
-          WHERE json_valid(fact.analytics_dimensions_json)
-            AND json_extract(fact.analytics_dimensions_json, '$.sessionId') = op.session_id
-            AND date(datetime(fact.occurred_at, '+8 hours')) = ?
-            AND fact.canonical_event IN ('Contact', 'CompleteRegistration')
-        )
-          OR ss.membership_grant_count > 0
-        THEN 1 ELSE 0
-      END) AS conversion_count,
-      datetime('now')
-    FROM ordered_pages op
-    LEFT JOIN analytics_session_summaries ss ON ss.session_id = op.session_id
-    WHERE op.to_route IS NOT NULL AND op.to_route != ''
-    GROUP BY op.date, op.from_route, op.to_route
-  `).bind(date, date).run()
-  return { date, steps: ['paths'] }
-}
-
-export async function aggregateClickDaily(db: AnalyticsDb, date: string): Promise<AnalyticsAggregateResult> {
-  assertDate(date)
-  await db.prepare(`
-    UPDATE analytics_click_daily
-    SET
-      effective_click_count = CASE
-        WHEN raw_click_count > duplicate_click_count THEN raw_click_count - duplicate_click_count
-        ELSE 0
-      END,
-      updated_at = datetime('now')
-    WHERE date = ?
-  `).bind(date).run()
-  return { date, steps: ['clicks'] }
+  await db.batch([
+    db.prepare('DELETE FROM analytics_daily_sources WHERE date = ?').bind(date),
+    aggregateDailySources(db, date),
+    db.prepare('DELETE FROM analytics_daily_pages WHERE date = ?').bind(date),
+    aggregateDailyPages(db, date),
+    db.prepare('DELETE FROM analytics_source_page_daily WHERE date = ?').bind(date),
+    aggregateSourcePages(db, date),
+    db.prepare('DELETE FROM analytics_daily_events WHERE date = ?').bind(date),
+    aggregateDailyEvents(db, date),
+    db.prepare('DELETE FROM analytics_invite_daily WHERE date = ?').bind(date),
+    aggregateInviteDaily(db, date),
+    db.prepare('DELETE FROM analytics_path_edges WHERE date = ?').bind(date),
+    aggregatePathEdges(db, date),
+    aggregateClickDaily(db, date),
+  ])
 }
 
 export async function cleanupAnalyticsRetention(db: AnalyticsDb, now = new Date()) {
@@ -94,65 +28,50 @@ export async function cleanupAnalyticsRetention(db: AnalyticsDb, now = new Date(
   const aggregateBefore = addDays(toIsoDate(now), -ANALYTICS_RETENTION.AGGREGATE_DAYS)
   const visitorBeforeIso = addDays(now.toISOString().slice(0, 10), -ANALYTICS_RETENTION.VISITOR_TTL_DAYS)
 
-  const sampledEvents = await db.prepare("DELETE FROM analytics_events WHERE sampled = 1 AND date(datetime(occurred_at, '+8 hours')) < ?").bind(sampledRawBefore).run()
-  const pageSummaries = await db.prepare('DELETE FROM analytics_page_summaries WHERE date < ?').bind(summaryBefore).run()
-  const sessionSummaries = await db.prepare('DELETE FROM analytics_session_summaries WHERE date < ?').bind(summaryBefore).run()
-  const sessions = await db.prepare(`
-    DELETE FROM analytics_sessions
-    WHERE date(datetime(started_at, '+8 hours')) < ?
-      AND id NOT IN (SELECT DISTINCT session_id FROM analytics_events)
-  `).bind(summaryBefore).run()
-  const visitors = await db.prepare(`
-    DELETE FROM analytics_visitors
-    WHERE user_id IS NULL
-      AND substr(last_seen_at, 1, 10) < ?
-      AND id NOT IN (SELECT DISTINCT visitor_id FROM analytics_sessions)
-      AND id NOT IN (SELECT DISTINCT visitor_id FROM analytics_events)
-  `).bind(visitorBeforeIso).run()
-  const dailySources = await db.prepare('DELETE FROM analytics_daily_sources WHERE date < ?').bind(aggregateBefore).run()
-  const dailyPages = await db.prepare('DELETE FROM analytics_daily_pages WHERE date < ?').bind(aggregateBefore).run()
-  const dailyEvents = await db.prepare('DELETE FROM analytics_daily_events WHERE date < ?').bind(aggregateBefore).run()
-  const pathEdges = await db.prepare('DELETE FROM analytics_path_edges WHERE date < ?').bind(aggregateBefore).run()
-  const inviteDaily = await db.prepare('DELETE FROM analytics_invite_daily WHERE date < ?').bind(aggregateBefore).run()
-  const clickDaily = await db.prepare('DELETE FROM analytics_click_daily WHERE date < ?').bind(aggregateBefore).run()
-  const sourcePageDaily = await db.prepare('DELETE FROM analytics_source_page_daily WHERE date < ?').bind(aggregateBefore).run()
-  const sourceClickDaily = await db.prepare('DELETE FROM analytics_source_click_daily WHERE date < ?').bind(aggregateBefore).run()
-  const healthDaily = await db.prepare('DELETE FROM analytics_ingest_health_daily WHERE date < ?').bind(aggregateBefore).run()
-  const exports = await db.prepare(`
-    UPDATE analytics_export_jobs
-    SET status = 'expired', updated_at = datetime('now')
-    WHERE status = 'completed'
-      AND expires_at IS NOT NULL
-      AND datetime(expires_at) < datetime('now')
-  `).run()
-
-  return {
-    sampledRawBefore,
-    summaryBefore,
-    aggregateBefore,
-    changes: {
-      sampledEvents: changes(sampledEvents),
-      pageSummaries: changes(pageSummaries),
-      sessionSummaries: changes(sessionSummaries),
-      sessions: changes(sessions),
-      visitors: changes(visitors),
-      dailySources: changes(dailySources),
-      dailyPages: changes(dailyPages),
-      dailyEvents: changes(dailyEvents),
-      pathEdges: changes(pathEdges),
-      inviteDaily: changes(inviteDaily),
-      clickDaily: changes(clickDaily),
-      sourcePageDaily: changes(sourcePageDaily),
-      sourceClickDaily: changes(sourceClickDaily),
-      healthDaily: changes(healthDaily),
-      exports: changes(exports),
-    },
+  const statements = {
+    sampledEvents: db.prepare("DELETE FROM analytics_events WHERE sampled = 1 AND date(datetime(occurred_at, '+8 hours')) < ?").bind(sampledRawBefore),
+    pageSummaries: db.prepare('DELETE FROM analytics_page_summaries WHERE date < ?').bind(summaryBefore),
+    sessionSummaries: db.prepare('DELETE FROM analytics_session_summaries WHERE date < ?').bind(summaryBefore),
+    sessions: db.prepare(`
+      DELETE FROM analytics_sessions
+      WHERE date(datetime(started_at, '+8 hours')) < ?
+        AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = analytics_sessions.id)
+    `).bind(summaryBefore),
+    visitors: db.prepare(`
+      DELETE FROM analytics_visitors
+      WHERE user_id IS NULL
+        AND substr(last_seen_at, 1, 10) < ?
+        AND NOT EXISTS (SELECT 1 FROM analytics_sessions s WHERE s.visitor_id = analytics_visitors.id)
+        AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.visitor_id = analytics_visitors.id)
+    `).bind(visitorBeforeIso),
+    dailySources: db.prepare('DELETE FROM analytics_daily_sources WHERE date < ?').bind(aggregateBefore),
+    dailyPages: db.prepare('DELETE FROM analytics_daily_pages WHERE date < ?').bind(aggregateBefore),
+    dailyEvents: db.prepare('DELETE FROM analytics_daily_events WHERE date < ?').bind(aggregateBefore),
+    pathEdges: db.prepare('DELETE FROM analytics_path_edges WHERE date < ?').bind(aggregateBefore),
+    inviteDaily: db.prepare('DELETE FROM analytics_invite_daily WHERE date < ?').bind(aggregateBefore),
+    clickDaily: db.prepare('DELETE FROM analytics_click_daily WHERE date < ?').bind(aggregateBefore),
+    sourcePageDaily: db.prepare('DELETE FROM analytics_source_page_daily WHERE date < ?').bind(aggregateBefore),
+    sourceClickDaily: db.prepare('DELETE FROM analytics_source_click_daily WHERE date < ?').bind(aggregateBefore),
+    healthDaily: db.prepare('DELETE FROM analytics_ingest_health_daily WHERE date < ?').bind(aggregateBefore),
+    exports: db.prepare(`
+      UPDATE analytics_export_jobs
+      SET status = 'expired', updated_at = datetime('now')
+      WHERE status = 'completed'
+        AND expires_at IS NOT NULL
+        AND datetime(expires_at) < datetime('now')
+    `),
   }
+  const results = await db.batch(Object.values(statements))
+  const changes = Object.fromEntries(Object.keys(statements).map((key, i) => {
+    const result = results[i]
+    if (!result?.success) throw new Error('D1_BATCH_INCOMPLETE')
+    return [key, result.meta.changes]
+  }))
+  return { sampledRawBefore, summaryBefore, aggregateBefore, changes }
 }
 
-async function aggregateDailySources(db: AnalyticsDb, date: string) {
-  await db.prepare('DELETE FROM analytics_daily_sources WHERE date = ?').bind(date).run()
-  await db.prepare(`
+function aggregateDailySources(db: AnalyticsDb, date: string) {
+  return db.prepare(`
     INSERT INTO analytics_daily_sources (
       date, source_channel, source_name, invite_code_id, visitor_count,
       session_count, page_view_count, gallery_detail_count, contact_click_count,
@@ -243,12 +162,11 @@ async function aggregateDailySources(db: AnalyticsDb, date: string) {
      AND m.source_channel = dimensions.source_channel
      AND m.source_name = dimensions.source_name
      AND m.invite_code_id = dimensions.invite_code_id
-  `).bind(date, date, date).run()
+  `).bind(date, date, date)
 }
 
-async function aggregateDailyPages(db: AnalyticsDb, date: string) {
-  await db.prepare('DELETE FROM analytics_daily_pages WHERE date = ?').bind(date).run()
-  await db.prepare(`
+function aggregateDailyPages(db: AnalyticsDb, date: string) {
+  return db.prepare(`
     INSERT INTO analytics_daily_pages (
       date, route_name, path, entity_type, entity_id, page_title, page_view_count,
       visitor_count, session_count, entry_count, exit_count, bounce_count,
@@ -276,36 +194,11 @@ async function aggregateDailyPages(db: AnalyticsDb, date: string) {
     FROM analytics_page_summaries
     WHERE date = ?
     GROUP BY date, route_name, path, entity_type, entity_id
-  `).bind(date).run()
+  `).bind(date)
 }
 
-async function aggregateDailyEvents(db: AnalyticsDb, date: string) {
-  await db.prepare('DELETE FROM analytics_daily_events WHERE date = ?').bind(date).run()
-  await db.prepare(`
-    INSERT INTO analytics_daily_events (
-      date, event_name, entity_type, entity_id, event_count, visitor_count,
-      session_count, user_count, value_total, updated_at
-    )
-    SELECT
-      ? AS date,
-      event_name,
-      entity_type,
-      entity_id,
-      COUNT(*) AS event_count,
-      COUNT(DISTINCT visitor_id) AS visitor_count,
-      COUNT(DISTINCT session_id) AS session_count,
-      COUNT(DISTINCT user_id) AS user_count,
-      COALESCE(SUM(value), 0) AS value_total,
-      datetime('now')
-    FROM analytics_events
-    WHERE date(datetime(occurred_at, '+8 hours')) = ?
-    GROUP BY event_name, entity_type, entity_id
-  `).bind(date, date).run()
-}
-
-async function aggregateSourcePages(db: AnalyticsDb, date: string) {
-  await db.prepare('DELETE FROM analytics_source_page_daily WHERE date = ?').bind(date).run()
-  await db.prepare(`
+function aggregateSourcePages(db: AnalyticsDb, date: string) {
+  return db.prepare(`
     INSERT INTO analytics_source_page_daily (
       date, source_channel, source_name, invite_code_id,
       route_name, path, entity_type, entity_id, page_title,
@@ -365,12 +258,34 @@ async function aggregateSourcePages(db: AnalyticsDb, date: string) {
       0 AS contact_click_count,
       datetime('now')
     FROM page_rows
-  `).bind(date).run()
+  `).bind(date)
 }
 
-async function aggregateInviteDaily(db: AnalyticsDb, date: string) {
-  await db.prepare('DELETE FROM analytics_invite_daily WHERE date = ?').bind(date).run()
-  await db.prepare(`
+function aggregateDailyEvents(db: AnalyticsDb, date: string) {
+  return db.prepare(`
+    INSERT INTO analytics_daily_events (
+      date, event_name, entity_type, entity_id, event_count, visitor_count,
+      session_count, user_count, value_total, updated_at
+    )
+    SELECT
+      ? AS date,
+      event_name,
+      entity_type,
+      entity_id,
+      COUNT(*) AS event_count,
+      COUNT(DISTINCT visitor_id) AS visitor_count,
+      COUNT(DISTINCT session_id) AS session_count,
+      COUNT(DISTINCT user_id) AS user_count,
+      COALESCE(SUM(value), 0) AS value_total,
+      datetime('now')
+    FROM analytics_events
+    WHERE date(datetime(occurred_at, '+8 hours')) = ?
+    GROUP BY event_name, entity_type, entity_id
+  `).bind(date, date)
+}
+
+function aggregateInviteDaily(db: AnalyticsDb, date: string) {
+  return db.prepare(`
     INSERT INTO analytics_invite_daily (
       date, invite_code_id, channel, landing_count, visitor_count, session_count,
       register_count, contact_click_count, membership_grant_count, updated_at
@@ -436,7 +351,73 @@ async function aggregateInviteDaily(db: AnalyticsDb, date: string) {
     LEFT JOIN invite_sessions ON invite_sessions.invite_code_id = ids.invite_code_id
     LEFT JOIN invite_conversions ON invite_conversions.invite_code_id = ids.invite_code_id
     LEFT JOIN invite_memberships ON invite_memberships.invite_code_id = ids.invite_code_id
-  `).bind(date, date, date, date).run()
+  `).bind(date, date, date, date)
+}
+
+function aggregatePathEdges(db: AnalyticsDb, date: string) {
+  return db.prepare(`
+    INSERT INTO analytics_path_edges (
+      date, from_route, to_route, from_path, to_path, transition_count,
+      visitor_count, session_count, conversion_count, updated_at
+    )
+    WITH ordered_pages AS (
+      SELECT
+        aps.date,
+        aps.session_id,
+        aps.visitor_id,
+        aps.route_name AS from_route,
+        aps.path AS from_path,
+        LEAD(aps.route_name) OVER (
+          PARTITION BY aps.session_id
+          ORDER BY aps.first_viewed_at, aps.id
+        ) AS to_route,
+        LEAD(aps.path) OVER (
+          PARTITION BY aps.session_id
+          ORDER BY aps.first_viewed_at, aps.id
+        ) AS to_path
+      FROM analytics_page_summaries aps
+      WHERE aps.date = ?
+    )
+    SELECT
+      op.date,
+      op.from_route,
+      op.to_route,
+      MIN(op.from_path) AS from_path,
+      MIN(op.to_path) AS to_path,
+      COUNT(*) AS transition_count,
+      COUNT(DISTINCT op.visitor_id) AS visitor_count,
+      COUNT(DISTINCT op.session_id) AS session_count,
+      SUM(CASE
+        WHEN EXISTS (
+          SELECT 1
+          FROM attribution_conversion_facts AS fact
+          WHERE json_valid(fact.analytics_dimensions_json)
+            AND json_extract(fact.analytics_dimensions_json, '$.sessionId') = op.session_id
+            AND date(datetime(fact.occurred_at, '+8 hours')) = ?
+            AND fact.canonical_event IN ('Contact', 'CompleteRegistration')
+        )
+          OR ss.membership_grant_count > 0
+        THEN 1 ELSE 0
+      END) AS conversion_count,
+      datetime('now')
+    FROM ordered_pages op
+    LEFT JOIN analytics_session_summaries ss ON ss.session_id = op.session_id
+    WHERE op.to_route IS NOT NULL AND op.to_route != ''
+    GROUP BY op.date, op.from_route, op.to_route
+  `).bind(date, date)
+}
+
+function aggregateClickDaily(db: AnalyticsDb, date: string) {
+  return db.prepare(`
+    UPDATE analytics_click_daily
+    SET
+      effective_click_count = CASE
+        WHEN raw_click_count > duplicate_click_count THEN raw_click_count - duplicate_click_count
+        ELSE 0
+      END,
+      updated_at = datetime('now')
+    WHERE date = ?
+  `).bind(date)
 }
 
 function assertDate(date: string) {
@@ -453,8 +434,4 @@ function addDays(date: string, delta: number) {
   const parsed = new Date(`${date}T00:00:00.000Z`)
   parsed.setUTCDate(parsed.getUTCDate() + delta)
   return parsed.toISOString().slice(0, 10)
-}
-
-function changes(result: D1Result<unknown>) {
-  return result.meta?.changes ?? 0
 }

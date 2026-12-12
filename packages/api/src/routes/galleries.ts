@@ -70,6 +70,7 @@ function shouldRecordGalleryView(c: GalleryContext, galleryId: string) {
  *   tag: 标签 slug（可多个，逗号分隔）
  *   search: 关键词搜索（标题和摘要模糊匹配）
  *   sort: 排序方式（newest / oldest / hot，默认 newest）
+ *   includeTotal: false 时省略总数，仍返回 hasMore
  */
 galleryRoutes.get('/', cacheControl(60), async (c) => {
   const db = c.env.DB
@@ -106,6 +107,7 @@ galleryRoutes.get('/', cacheControl(60), async (c) => {
   }
 
   const isComplexQuery = tagSlugs.length > 0 || Boolean(search)
+  const includeTotal = c.req.query('includeTotal') !== 'false'
 
   // 排序
   const orderClause = getPublicGalleryOrderClause(sort)
@@ -113,7 +115,7 @@ galleryRoutes.get('/', cacheControl(60), async (c) => {
   dataQuery += whereClause + orderClause + ' LIMIT ? OFFSET ?'
 
   let exactTotal: number | null = null
-  if (!isComplexQuery) {
+  if (includeTotal && !isComplexQuery) {
     const countResult = await db
       .prepare('SELECT COUNT(*) as total FROM galleries g WHERE g.status = ?')
       .bind('published')
@@ -176,7 +178,7 @@ galleryRoutes.get('/', cacheControl(60), async (c) => {
     tags: tagsMap[g.id] || [],
   }))
 
-  return c.json({ data, total, page, pageSize, hasMore })
+  return c.json({ data, ...(includeTotal ? { total } : {}), page, pageSize, hasMore })
 })
 
 /** 点赞关系、计数和返回值在同一个 D1 事务内处理。 */

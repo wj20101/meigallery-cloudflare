@@ -26,12 +26,7 @@ import { authMiddleware } from './middleware/auth'
 import { rateLimiter } from './middleware/rate-limit'
 import { errorJson } from './utils/api-error'
 import { parseStoredSettingValue } from './utils/stored-setting-value'
-import {
-  aggregateAnalyticsDaily,
-  aggregateClickDaily,
-  aggregatePathEdges,
-  cleanupAnalyticsRetention,
-} from './services/analytics-aggregate'
+import { runDailyMaintenance } from './services/daily-maintenance'
 import { recoverAttributionOutbox } from './services/ad-platform/recovery'
 import { recoverRegistrationConversionFacts } from './services/registration-conversion-recovery'
 import { reconcileGoogleDeliveryDiagnostics } from './services/ad-platform/google-diagnostics-service'
@@ -124,27 +119,20 @@ app.use('/api/auth/*', rateLimiter({
   windowMs: rateLimitWindowMs(authRateLimit.window),
 }))
 
-// 广告来源解析独立计数，避免图库、搜索等公开 API 消耗 Pixel 初始化预算。
-for (const path of ['/api/ad-attribution', '/api/ad-attribution/*']) {
-  app.use(path, rateLimiter({
-    name: 'ad-attribution',
-    keyBy: 'ip',
-    limit: publicApiRateLimit.requests,
-    windowMs: rateLimitWindowMs(publicApiRateLimit.window),
-  }))
-}
+// Hono 的 /* 已覆盖根路径。每个请求只记一次，归因与其他公开接口分别计数。
+app.use('/api/ad-attribution/*', rateLimiter({
+  name: 'ad-attribution',
+  keyBy: 'ip',
+  limit: publicApiRateLimit.requests,
+  windowMs: rateLimitWindowMs(publicApiRateLimit.window),
+}))
 
 // 公开 API 速率限制兜底：每 IP 每分钟 60 次
 for (const path of [
-  '/api/galleries',
   '/api/galleries/*',
-  '/api/tags',
   '/api/tags/*',
-  '/api/search',
   '/api/search/*',
-  '/api/cases',
   '/api/cases/*',
-  '/api/contact-methods',
   '/api/contact-methods/*',
   '/api/invites/*',
   '/api/settings/public',
@@ -273,7 +261,7 @@ app.onError((err, c) => {
 
 // ============================================================
 // Scheduled Handler（Cron Trigger）
-// minute trigger 执行高频公共任务，并在 UTC 00:00 继续执行完整维护任务。
+// 每 15 分钟恢复投递任务并检查当天维护和未完成步骤。
 // ============================================================
 
 const ATTRIBUTION_RECOVERY_CRON = '*/15 * * * *'
@@ -307,82 +295,13 @@ async function handleScheduled(event: ScheduledEvent, env: Bindings): Promise<vo
         })
       }
     }
-    if (!shouldRunDailyMaintenance(event)) return
+    if (shouldRecoverAttributionOutbox(event)) {
+      await runDailyMaintenance(env, new Date(event.scheduledTime))
+    }
   }
   else {
     console.log('[cron] 未知 trigger，跳过定时任务:', event.cron || 'unknown')
-    return
   }
-
-  // 1. 清理过期验证码（超过 1 小时的记录）
-  const cleaned = await db
-    .prepare(`DELETE FROM email_verification_codes WHERE expires_at < datetime('now', '-1 hour')`)
-    .run()
-  console.log(`[cron] 清理过期验证码: ${cleaned.meta?.changes ?? 0} 条`)
-
-  // 2. 发送会员到期提醒（到期前 3 天，未发送过提醒）
-  try {
-    const { sendMembershipExpiryReminder } = await import('./services/email')
-
-    const expiring = await db
-      .prepare(`
-        SELECT um.id as membership_id, u.email, u.notification_enabled, ml.name as level_name, um.expires_at
-        FROM user_memberships um
-        JOIN users u ON um.user_id = u.id
-        JOIN membership_levels ml ON um.level_id = ml.id
-        WHERE um.expiry_notified = 0
-          AND ml.rank > 0
-          AND datetime('now') >= datetime(um.expires_at, '-3 days')
-          AND datetime('now') < datetime(um.expires_at)
-          AND u.email_verified = 1
-          AND u.notification_enabled = 1
-      `)
-      .all<{
-        membership_id: string
-        email: string
-        notification_enabled: number
-        level_name: string
-        expires_at: string
-      }>()
-
-    for (const row of expiring.results) {
-      try {
-        await sendMembershipExpiryReminder(env, row.email, row.level_name, row.expires_at)
-        await db.prepare('UPDATE user_memberships SET expiry_notified = 1 WHERE id = ?').bind(row.membership_id).run()
-        console.log(`[cron] 发送到期提醒: ${row.email} (${row.level_name})`)
-      } catch (e) {
-        console.error(`[cron] 发送到期提醒失败: ${row.email}`, e)
-      }
-    }
-
-    console.log(`[cron] 到期提醒: ${expiring.results.length} 个待处理`)
-  } catch (e) {
-    console.error('[cron] 到期提醒任务失败:', e)
-  }
-
-  // 3. 数据分析日报聚合与保留期清理。独立 try/catch，避免影响认证和会员提醒任务。
-  try {
-    const today = operationDate()
-    const yesterday = addDays(today, -1)
-    for (const date of [yesterday, today]) {
-      await aggregateAnalyticsDaily(db, date)
-      await aggregatePathEdges(db, date)
-      await aggregateClickDaily(db, date)
-      console.log(`[cron] 数据分析聚合完成: ${date}`)
-    }
-    const cleanup = await cleanupAnalyticsRetention(db)
-    console.log('[cron] 数据分析保留期清理完成:', cleanup.changes)
-  } catch (e) {
-    console.error('[cron] 数据分析聚合任务失败:', e)
-  }
-
-}
-
-function shouldRunDailyMaintenance(event: ScheduledEvent) {
-  const scheduledAt = new Date(event.scheduledTime)
-  return !Number.isNaN(scheduledAt.getTime())
-    && scheduledAt.getUTCHours() === 0
-    && scheduledAt.getUTCMinutes() === 0
 }
 
 function shouldRecoverRegistrationConversions(event: ScheduledEvent) {
@@ -394,21 +313,6 @@ function shouldRecoverRegistrationConversions(event: ScheduledEvent) {
 function shouldRecoverAttributionOutbox(event: ScheduledEvent) {
   const scheduledAt = new Date(event.scheduledTime)
   return !Number.isNaN(scheduledAt.getTime()) && [0, 15, 30, 45].includes(scheduledAt.getUTCMinutes())
-}
-
-function operationDate(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-function addDays(date: string, delta: number) {
-  const parsed = new Date(`${date}T00:00:00.000Z`)
-  parsed.setUTCDate(parsed.getUTCDate() + delta)
-  return parsed.toISOString().slice(0, 10)
 }
 
 export default {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../../test/storage-runtime'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reconcileGoogleDeliveryDiagnostics } from './google-diagnostics-service'
 
@@ -9,7 +10,7 @@ let miniflare: Miniflare
 let db: D1Database
 
 beforeAll(async () => {
-  miniflare = new Miniflare({ modules: true, script: 'export default { fetch() { return new Response("ok") } }', compatibilityDate: '2026-05-26', d1Databases: { DB: 'test' } })
+  miniflare = createStorageRuntime('DB')
   db = (await miniflare.getBindings<{ DB: D1Database }>()).DB
   await db.exec(MIGRATION.replace(/\s*\r?\n\s*/g, ' '))
   await db.exec('CREATE TABLE site_settings (key TEXT PRIMARY KEY);')

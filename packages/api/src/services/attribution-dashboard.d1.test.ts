@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import {
   queryAttributionBreakdown,
   queryAttributionCapacity,
@@ -16,12 +17,7 @@ let miniflare: Miniflare
 let db: D1Database
 
 beforeAll(async () => {
-  miniflare = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok") } }',
-    compatibilityDate: '2026-05-26',
-    d1Databases: { DB: 'attribution-dashboard-v3' },
-  })
+  miniflare = createStorageRuntime('DB')
   db = (await miniflare.getBindings<{ DB: D1Database }>()).DB
   await db.exec(MIGRATION.replace(/\s*\r?\n\s*/g, ' '))
   await db.exec('CREATE TABLE site_settings (key TEXT PRIMARY KEY);')

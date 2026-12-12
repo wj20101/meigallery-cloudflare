@@ -68,7 +68,7 @@ export function useApi() {
     const event = useRequestEvent()
     const apiBinding = (event?.context as Record<string, any>)?.cloudflare?.env?.API_SERVICE
     const isTestEnvironment = config.public.appEnv === 'test'
-    const requestHeaders = useRequestHeaders(['cookie'])
+    const requestHeaders = useRequestHeaders(['cookie', 'cf-connecting-ip'])
 
     if (apiBinding && !isTestEnvironment) {
       // Cloudflare Workers 环境：Service Binding 直连（域名仅占位，路由取决于路径）
@@ -86,6 +86,9 @@ export function useApi() {
       if (requestHeaders.cookie) {
         (init as any).headers = { ...(init.headers as Record<string, string> || {}), cookie: requestHeaders.cookie }
       }
+      // 与同源代理一致，仅在内部绑定上传递来自 Cloudflare 的访客地址。
+      const edgeIp = requestHeaders['cf-connecting-ip']
+      if (edgeIp) init.headers = { ...init.headers, 'cf-connecting-ip': edgeIp }
 
       return fetchViaApiServiceBinding<T>(event, apiBinding, fullPath, init)
     }
@@ -106,16 +109,7 @@ export function useApi() {
       fetchOpts.headers = { ...(fetchOpts.headers as Record<string, string> || {}), cookie: requestHeaders.cookie }
     }
     const response = await fetch(`${apiBaseUrl}${fullPath}`, fetchOpts)
-    forwardSsrResponseCookies(event, response)
-    if (!response.ok) {
-      const errorBody = await response.text().catch(() => '')
-      const err = new Error(`[${fetchOpts.method}] "${fullPath}": ${response.status} ${response.statusText}`)
-      ;(err as any).statusCode = response.status
-      ;(err as any).statusMessage = response.statusText
-      ;(err as any).data = errorBody
-      throw err
-    }
-    return response.json() as Promise<T>
+    return readSsrResponse<T>(event, response, fullPath, fetchOpts, 'http')
   }
 
   async function api<T = unknown>(
@@ -170,14 +164,28 @@ export async function fetchViaApiServiceBinding<T>(
 ): Promise<T> {
   const bindingUrl = new URL(fullPath, 'https://api.internal').href
   const response = await apiBinding.fetch(bindingUrl, init)
+  return readSsrResponse<T>(event, response, fullPath, init, 'binding')
+}
+
+async function readSsrResponse<T>(
+  event: ReturnType<typeof useRequestEvent>,
+  response: Response,
+  fullPath: string,
+  init: RequestInit,
+  transport: 'binding' | 'http',
+): Promise<T> {
   forwardSsrResponseCookies(event, response)
+  if (fullPath === '/api/ad-attribution' && !response.ok) {
+    console.warn({ event: 'attribution_resolution', phase: 'ssr', transport, status: response.status })
+  }
   if (!response.ok) {
     const errorBody = await response.text().catch(() => '')
-    const err = new Error(`[${init.method}] "${fullPath}": ${response.status} ${response.statusText}`)
-    ;(err as any).statusCode = response.status
-    ;(err as any).statusMessage = response.statusText
-    ;(err as any).data = errorBody
-    throw err
+    throw Object.assign(new Error(`[${init.method}] "${fullPath}": ${response.status} ${response.statusText}`), {
+      statusCode: response.status,
+      statusMessage: response.statusText,
+      retryAfter: response.headers.get('retry-after'),
+      data: errorBody,
+    })
   }
   return response.json() as Promise<T>
 }
