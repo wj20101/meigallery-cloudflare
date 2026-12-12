@@ -10,8 +10,9 @@ async function readMigration(name: string) {
 describe('数据库迁移契约', () => {
   it('迁移编号从 0001 连续到部署脚本编排的最后一项', async () => {
     const names = (await readdir(MIGRATION_DIR))
-      .filter(name => /^\d{4}_.+\.sql$/.test(name))
+      .filter(name => name.endsWith('.sql'))
       .sort()
+    for (const name of names) expect(name).toMatch(/^\d{4}_.+\.sql$/u)
     const indexes = names.map(name => Number(name.slice(0, 4)))
 
     const deployScript = await readFile(new URL('../../../../scripts/deploy.sh', import.meta.url), 'utf8')

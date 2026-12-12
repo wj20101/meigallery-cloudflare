@@ -75,7 +75,7 @@ describe('统一 Queue 与 Cron 入口', () => {
     }
   })
 
-  it('每 15 分钟 Cron 执行统一 Outbox 恢复，午夜继续执行每日维护', async () => {
+  it('每 15 分钟 Cron 恢复 Outbox 并检查每日维护，无待办时跳过清理', async () => {
     const sql: string[] = []
     let work: Promise<unknown> | undefined
     const ctx = { waitUntil(promise: Promise<unknown>) { work = promise } } as unknown as ExecutionContext
@@ -85,6 +85,7 @@ describe('统一 Queue 与 Cron 入口', () => {
     await work
     expect(sql.some(value => value.includes('attribution_outbox'))).toBe(true)
     expect(sql.some(value => value.includes("delivery.provider = 'google'"))).toBe(true)
+    expect(sql.some(value => value.includes('daily_maintenance_steps'))).toBe(true)
     expect(sql.some(value => value.includes('email_verification_codes'))).toBe(false)
   })
 

@@ -1591,7 +1591,7 @@ INSERT INTO site_settings (key, value) VALUES
 - `/api/conversions/events` 为公开联系命令入口，仅允许提交 `contact`；完成注册由注册 API 的服务端事务创建。`lead`、`complete_registration`、`start_trial` 和 `membership_grant` 的公开提交均返回明确 4xx。
 - 公开转化入口复用应用内兜底限流，并在服务端白名单清洗 metadata；请求不得携带邮箱、手机号、联系方式明文、token、私有 R2 key、完整敏感 URL 或任意广告账户密钥。
 - 当前归因运行时不包含地区判断、营销授权页面、Banner、Consent Cookie、授权 API 或地区策略表。若后续需要合规控制，只能在来源路由之后接入单一 `allow/deny` 输入，不得在平台 adapter 内复制地区逻辑。
-- 首屏 SSR 通过唯一 `PUT /api/ad-attribution` 同时取得可信来源、当前平台公开配置与 Browser 事件目标，并在客户端页面可交互前初始化唯一平台队列；响应不返回 Server destination 或凭证。Contact 外链点击在浏览器同步事件阶段生成严格格式的 `external_event_id`，先写入当前 active provider 的 Pixel 队列，再通过 `keepalive` 请求交给同一个公开 Contact 命令入口；API 独占来源判定、事实去重、Planner、后台指标投影和 Server 投递，不存在第二条分析事实或响应后 Browser 补发路径。
+- 无路由匹配、错误页重渲染和没有来源及历史上下文的匿名首屏跳过解析。有广告来源或可继承上下文的正常首屏 SSR 通过唯一 `PUT /api/ad-attribution` 同时取得可信来源、当前平台公开配置与 Browser 事件目标，并在客户端页面可交互前初始化唯一平台队列；响应不返回 Server destination 或凭证。Contact 外链点击在浏览器同步事件阶段生成严格格式的 `external_event_id`，先写入当前 active provider 的 Pixel 队列，再通过 `keepalive` 请求交给同一个公开 Contact 命令入口；API 独占来源判定、事实去重、Planner、后台指标投影和 Server 投递，不存在第二条分析事实或响应后 Browser 补发路径。
 - 每个平台的 Browser / Server delivery 使用同一 `external_event_id`。Server delivery 只有在平台响应满足严格成功契约时才进入 `accepted`；Google 还必须等待异步诊断进入 `processed`。平台接收或处理完成仍不代表广告归因成功。
 - 仅在存在可信签名来源上下文或服务端已通过同一来源路由器恢复来源时，从 Cloudflare `CF-Connecting-IP` 与原始 `User-Agent` 读取完整网络匹配上下文；两者只能进入 24 小时加密 Outbox。原始 IP/UA 不得进入事实表、分析维度、日志、响应或审计。
 - `/api/admin/attribution/*` 需要 admin+；连接、凭证和事件映射修改需要 owner，并写入 `admin_audit_logs`。
@@ -1868,7 +1868,9 @@ ZIP schema 是 Gallery 内容包，不包含真人主体所需的授权来源、
 
 当前审核操作形成通过/拒绝不可改写终态，保存审核人、时间、备注和追加审计，但不会直接发布 Gallery。修改标签、标题、删除敏感文案与最终发布继续使用独立 Gallery 管理流程。XML 上传/解析仍为后续规划；REST API 是当前唯一可执行旧站来源模式。
 
-### 每日维护与补跑 `[开发线，依赖 0123 至 0127]`
+### 每日维护与补跑 `[当前实现，依赖 0123 至 0127]`
+
+- v0.5.9 生产环境包含验证码清理、会员提醒、日报重建和保留期清理。开发线另有搜索历史、浏览历史、通知和数据导出清理。
 
 - API 的 15 分钟 Cron 继续处理原有恢复任务。北京时间 08:00 开始当日维护。调度用 UTC 日期表示最近一次 08:00 对应的业务日，凌晨不会提前启动下一日。
 - `daily_maintenance_steps` 按任务和维护日记录状态、调度时间、尝试次数、起止时间与错误分类。后续触发只领取待续、失败或中断超过 15 分钟的任务。每项每轮最多推进一个维护日。未配置相应清理策略时仍由业务模块跳过。
