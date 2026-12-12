@@ -7,7 +7,7 @@ import path, { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { loadWranglerResourceConfig } from './verify-dev-resources.mjs'
-import { MIGRATION_NAME_PATTERN, parsePendingMigrations, selectMigrationsThrough, verifyRecordedIndexMigrations } from './d1-migration-history.mjs'
+import { MIGRATION_NAME_PATTERN, parsePendingMigrations, selectMigrationsThrough, verifyIndependentMigrations } from './d1-migration-history.mjs'
 
 export { parsePendingMigrations, selectMigrationsThrough } from './d1-migration-history.mjs'
 
@@ -37,7 +37,7 @@ export async function applyStagedD1Migrations(options = {}) {
   const pendingBefore = await (options.listPendingMigrations || (() => listRemotePendingMigrations(environment, target.databaseName, options)))()
   const selected = await selectMigrationsThrough(
     localMigrations, pendingBefore, through,
-    names => verifyRecordedIndexMigrations(names, async (sql) => {
+    names => verifyIndependentMigrations(names, async (sql) => {
       const step = await runWrangler(['d1', 'execute', target.databaseName, ...targetArguments(environment), '--command', sql, '--json'], options)
       ensurePassed(step, 'STAGED_D1_MIGRATION_HISTORY_FAILED')
       const [history] = JSON.parse(step.stdout)

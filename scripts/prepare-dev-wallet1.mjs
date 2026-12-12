@@ -8,7 +8,7 @@ import path, { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { loadWranglerResourceConfig } from './verify-dev-resources.mjs'
-import { parsePendingMigrations, selectMigrationsThrough, verifyRecordedIndexMigrations } from './d1-migration-history.mjs'
+import { parsePendingMigrations, selectMigrationsThrough, verifyIndependentMigrations } from './d1-migration-history.mjs'
 
 export { parsePendingMigrations } from './d1-migration-history.mjs'
 
@@ -206,7 +206,7 @@ async function readWalletPendingMigrations(options) {
   if (!hasWalletPrefix(pending)) throw new Error('WALLET1_READINESS_PENDING_MIGRATIONS_UNEXPECTED')
   try {
     return await selectMigrationsThrough(local, pending, local.at(-1), names =>
-      verifyRecordedIndexMigrations(names, async (sql) => {
+      verifyIndependentMigrations(names, async (sql) => {
         const step = await runWrangler([
           'd1', 'execute', WALLET1_DEV_DATABASE, '--config', API_WRANGLER_CONFIG,
           '--env', 'dev', '--remote', '--command', sql, '--json',

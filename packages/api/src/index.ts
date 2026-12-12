@@ -34,30 +34,14 @@ import { rateLimiter } from './middleware/rate-limit'
 import { errorJson } from './utils/api-error'
 import { appApiError } from './utils/app-api-v2'
 import { parseStoredSettingValue } from './utils/stored-setting-value'
-import {
-  aggregateAnalyticsDaily,
-  aggregateClickDaily,
-  aggregatePathEdges,
-  cleanupAnalyticsRetention,
-} from './services/analytics-aggregate'
+import { runDailyMaintenance } from './services/daily-maintenance'
 import { recoverAttributionOutbox } from './services/ad-platform/recovery'
 import { recoverRegistrationConversionFacts } from './services/registration-conversion-recovery'
 import { reconcileGoogleDeliveryDiagnostics } from './services/ad-platform/google-diagnostics-service'
-import {
-  getAppNotificationRuntimeConfig,
-  purgeExpiredAppNotifications,
-  recoverAppNotifications,
-} from './services/app-notifications'
-import { getAppInteractionCollectionRuntimeConfig } from './services/app-interaction-collections'
-import { getAppPersonSearchRuntimeConfig } from './services/app-person-search-policy'
+import { recoverAppNotifications } from './services/app-notifications'
 import { getAppRecommendationRuntimeConfig } from './services/app-recommendation-policy'
-import { purgeExpiredAppSearchHistory } from './services/app-search-history'
-import { purgeExpiredAppViewHistory } from './services/app-view-history'
 import { purgeExpiredAppRecommendationEvidence } from './services/app-recommendation-evidence'
-import {
-  purgeExpiredAppDataRightsExports,
-  recoverAppDataRightsExports,
-} from './services/app-data-rights-exports'
+import { recoverAppDataRightsExports } from './services/app-data-rights-exports'
 import { recoverAppDataRightsDeletions } from './services/app-data-rights-deletions'
 
 /** Hono 应用绑定类型 */
@@ -443,7 +427,7 @@ app.onError((err, c) => {
 
 // ============================================================
 // Scheduled Handler（Cron Trigger）
-// minute trigger 执行高频公共任务，并在 UTC 00:00 继续执行完整维护任务。
+// 每 15 分钟执行高频恢复，检查当天维护和未完成步骤。
 // ============================================================
 
 const ATTRIBUTION_RECOVERY_CRON = '*/15 * * * *'
@@ -515,150 +499,13 @@ async function handleScheduled(event: ScheduledEvent, env: Bindings): Promise<vo
           errorCode: 'app_recommendation_evidence_purge_failed',
         })
       }
+      await runDailyMaintenance(env, new Date(event.scheduledTime))
     }
-    if (!shouldRunDailyMaintenance(event)) return
   }
   else {
     console.log('[cron] 未知 trigger，跳过定时任务:', event.cron || 'unknown')
     return
   }
-
-  // 1. 清理过期验证码（超过 1 小时的记录）
-  const cleaned = await db
-    .prepare(`DELETE FROM email_verification_codes WHERE expires_at < datetime('now', '-1 hour')`)
-    .run()
-  console.log(`[cron] 清理过期验证码: ${cleaned.meta?.changes ?? 0} 条`)
-
-  // 2. 发送会员到期提醒（到期前 3 天，未发送过提醒）
-  try {
-    const { sendMembershipExpiryReminder } = await import('./services/email')
-
-    const expiring = await db
-      .prepare(`
-        SELECT um.id as membership_id, u.email, u.notification_enabled, ml.name as level_name, um.expires_at
-        FROM user_memberships um
-        JOIN users u ON um.user_id = u.id
-        JOIN membership_levels ml ON um.level_id = ml.id
-        WHERE um.expiry_notified = 0
-          AND ml.rank > 0
-          AND datetime('now') >= datetime(um.expires_at, '-3 days')
-          AND datetime('now') < datetime(um.expires_at)
-          AND u.email_verified = 1
-          AND u.notification_enabled = 1
-      `)
-      .all<{
-        membership_id: string
-        email: string
-        notification_enabled: number
-        level_name: string
-        expires_at: string
-      }>()
-
-    for (const row of expiring.results) {
-      try {
-        await sendMembershipExpiryReminder(env, row.email, row.level_name, row.expires_at)
-        await db.prepare('UPDATE user_memberships SET expiry_notified = 1 WHERE id = ?').bind(row.membership_id).run()
-        console.log(`[cron] 发送到期提醒: ${row.email} (${row.level_name})`)
-      } catch (e) {
-        console.error(`[cron] 发送到期提醒失败: ${row.email}`, e)
-      }
-    }
-
-    console.log(`[cron] 到期提醒: ${expiring.results.length} 个待处理`)
-  } catch (e) {
-    console.error('[cron] 到期提醒任务失败:', e)
-  }
-
-  // 3. 数据分析日报聚合与保留期清理。独立 try/catch，避免影响认证和会员提醒任务。
-  try {
-    const today = operationDate()
-    const yesterday = addDays(today, -1)
-    for (const date of [yesterday, today]) {
-      await aggregateAnalyticsDaily(db, date)
-      await aggregatePathEdges(db, date)
-      await aggregateClickDaily(db, date)
-      console.log(`[cron] 数据分析聚合完成: ${date}`)
-    }
-    const cleanup = await cleanupAnalyticsRetention(db)
-    console.log('[cron] 数据分析保留期清理完成:', cleanup.changes)
-  } catch (e) {
-    console.error('[cron] 数据分析聚合任务失败:', e)
-  }
-
-  // 4. 搜索历史物理清理只由独立策略允许；功能关闭后仍可继续履行已批准的删除义务。
-  try {
-    const purge = await purgeExpiredAppSearchHistory(
-      db,
-      getAppPersonSearchRuntimeConfig(env),
-      new Date(event.scheduledTime),
-      1000,
-    )
-    if (!purge.skipped) console.log('[cron] App 搜索历史到期清理完成:', purge.deletedCount)
-  }
-  catch {
-    console.error('[cron] App 搜索历史到期清理失败:', {
-      errorCode: 'app_search_history_purge_failed',
-    })
-  }
-
-  // 5. 浏览历史物理清理只由独立保留决策允许；能力关闭后仍履行已批准的删除义务。
-  try {
-    const purge = await purgeExpiredAppViewHistory(
-      db,
-      getAppInteractionCollectionRuntimeConfig(env),
-      new Date(event.scheduledTime),
-      1000,
-    )
-    if (!purge.skipped && (purge.deletedCount > 0 || purge.hasMore)) {
-      console.log('[cron] App 浏览历史到期清理完成:', purge)
-    }
-  }
-  catch {
-    console.error('[cron] App 浏览历史到期清理失败:', {
-      errorCode: 'app_view_history_purge_failed',
-    })
-  }
-
-  // 6. 站内通知正文按已批准策略清理；generation 关闭后仍履行既有到期义务。
-  try {
-    const purge = await purgeExpiredAppNotifications(
-      db,
-      getAppNotificationRuntimeConfig(env),
-      new Date(event.scheduledTime),
-      1000,
-    )
-    if (!purge.skipped && (purge.deletedNotificationCount > 0 || purge.hasMore)) {
-      console.log('[cron] App 站内通知到期清理完成:', purge)
-    }
-  }
-  catch {
-    console.error('[cron] App 站内通知到期清理失败:', {
-      errorCode: 'app_notification_purge_failed',
-    })
-  }
-
-  // 7. 私有数据副本按制品自身有效期清理；不依赖功能开关继续履行既有到期义务。
-  try {
-    const purge = await purgeExpiredAppDataRightsExports(
-      env,
-      new Date(event.scheduledTime),
-      25,
-    )
-    if (purge.purged > 0) console.log('[cron] App 私有数据副本到期清理完成:', purge)
-  }
-  catch {
-    console.error('[cron] App 私有数据副本到期清理失败:', {
-      errorCode: 'app_data_rights_export_purge_failed',
-    })
-  }
-
-}
-
-function shouldRunDailyMaintenance(event: ScheduledEvent) {
-  const scheduledAt = new Date(event.scheduledTime)
-  return !Number.isNaN(scheduledAt.getTime())
-    && scheduledAt.getUTCHours() === 0
-    && scheduledAt.getUTCMinutes() === 0
 }
 
 function shouldRecoverRegistrationConversions(event: ScheduledEvent) {
@@ -670,21 +517,6 @@ function shouldRecoverRegistrationConversions(event: ScheduledEvent) {
 function shouldRecoverAttributionOutbox(event: ScheduledEvent) {
   const scheduledAt = new Date(event.scheduledTime)
   return !Number.isNaN(scheduledAt.getTime()) && [0, 15, 30, 45].includes(scheduledAt.getUTCMinutes())
-}
-
-function operationDate(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-function addDays(date: string, delta: number) {
-  const parsed = new Date(`${date}T00:00:00.000Z`)
-  parsed.setUTCDate(parsed.getUTCDate() + delta)
-  return parsed.toISOString().slice(0, 10)
 }
 
 export default {

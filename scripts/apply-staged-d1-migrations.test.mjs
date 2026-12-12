@@ -98,7 +98,7 @@ describe('分阶段 D1 migration 执行器', () => {
       const sql = args[args.indexOf('--command') + 1]
       assert.match(sql, /JOIN d1_migrations AS history/u)
       assert.match(sql, /JOIN sqlite_schema AS schema/u)
-      assert.ok(sql.includes(`('${INDEX}', 'idx_attribution_registration_user', 'attribution_conversion_facts')`))
+      assert.ok(sql.includes(`('${INDEX}', 'index', 'idx_attribution_registration_user', 'attribution_conversion_facts')`))
       const definition = await readFile(new URL(`../packages/api/migrations/${INDEX}`, import.meta.url), 'utf8')
       const indexSql = definition.slice(definition.indexOf('CREATE INDEX')).replace(' IF NOT EXISTS', '').trim()
       return { status: 'passed', stdout: JSON.stringify([{ success: true, results: names.map(name => ({ name, sql: indexSql })) }]) }
