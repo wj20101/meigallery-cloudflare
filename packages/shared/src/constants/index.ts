@@ -3,6 +3,9 @@
  */
 import type { CanonicalConversionEvent } from '../types/ad-attribution'
 
+/** 只允许 API 解析和签发。SSR 仅检查是否存在旧上下文。 */
+export const AD_ATTRIBUTION_CONTEXT_COOKIE = 'mei_ad_attribution'
+
 /** 会员等级 rank 值（业务逻辑不硬编码等级名称，使用 rank 比较） */
 export const MEMBERSHIP_RANKS = {
   FREE: 0,

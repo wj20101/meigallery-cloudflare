@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePublicDetail } from '~/composables/usePublicDetail'
 import { buildAbsoluteSeoUrl, buildArticleJsonLd, buildCanonicalUrl, buildJsonLdScript, normalizeSeoSiteUrl } from '~/utils/seoMetadata'
 import { decodeRouteParam } from '~/utils/routeParam'
 
@@ -21,13 +22,12 @@ interface CaseDetail {
   images: Array<{ id: string; url: string; alt: string; sortOrder: number }>
 }
 
-const { data: item, error } = await useAsyncData(`case-${caseSlug}`, () =>
-  api<CaseDetail>(`/api/cases/${caseApiSlug}`),
+const { data: item, error } = await usePublicDetail(
+  `case-${caseSlug}`, () => api<CaseDetail>(`/api/cases/${caseApiSlug}`),
+  '真实案例不存在或暂未公开',
 )
 
-if (error.value || !item.value) {
-  throw createError({ statusCode: 404, message: '真实案例不存在或暂未公开' })
-}
+if (error.value) throw error.value
 
 const formattedDate = computed(() => item.value?.publishedAt?.split('T')[0] || '')
 const coverImage = computed(() => item.value?.images[0] || null)

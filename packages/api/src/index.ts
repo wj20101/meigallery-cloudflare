@@ -284,27 +284,20 @@ app.use('/api/v2/auth/*', rateLimiter({
   windowMs: rateLimitWindowMs(authRateLimit.window),
 }))
 
-// 广告来源解析独立计数，避免图库、搜索等公开 API 消耗 Pixel 初始化预算。
-for (const path of ['/api/ad-attribution', '/api/ad-attribution/*']) {
-  app.use(path, rateLimiter({
-    name: 'ad-attribution',
-    keyBy: 'ip',
-    limit: publicApiRateLimit.requests,
-    windowMs: rateLimitWindowMs(publicApiRateLimit.window),
-  }))
-}
+// Hono 的 /* 已覆盖根路径。每个请求只记一次，归因与其他公开接口分别计数。
+app.use('/api/ad-attribution/*', rateLimiter({
+  name: 'ad-attribution',
+  keyBy: 'ip',
+  limit: publicApiRateLimit.requests,
+  windowMs: rateLimitWindowMs(publicApiRateLimit.window),
+}))
 
 // 公开 API 速率限制兜底：每 IP 每分钟 60 次
 for (const path of [
-  '/api/galleries',
   '/api/galleries/*',
-  '/api/tags',
   '/api/tags/*',
-  '/api/search',
   '/api/search/*',
-  '/api/cases',
   '/api/cases/*',
-  '/api/contact-methods',
   '/api/contact-methods/*',
   '/api/invites/*',
   '/api/settings/public',

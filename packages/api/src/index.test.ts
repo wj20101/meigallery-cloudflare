@@ -148,21 +148,21 @@ describe('公开设置广告配置隔离', () => {
     expect(publicSettingsRoute).not.toContain('browserConnections')
   })
 
-  it('归因解析使用独立限流桶', () => {
-    const source = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
-    const attributionRateLimit = source.slice(
-      source.indexOf('// 广告来源解析独立计数'),
-      source.indexOf('// 公开 API 速率限制兜底'),
-    )
-    const publicRateLimit = source.slice(
-      source.indexOf('// 公开 API 速率限制兜底'),
-      source.indexOf('// 外部导入接口速率限制兜底'),
-    )
-
-    expect(attributionRateLimit).toContain("'/api/ad-attribution'")
-    expect(attributionRateLimit).toContain("'/api/ad-attribution/*'")
-    expect(attributionRateLimit).toContain("name: 'ad-attribution'")
-    expect(publicRateLimit).not.toContain("'/api/ad-attribution'")
+  it('归因和公开接口独立计数，根路径和子路径均只计一次', async () => {
+    async function consumed(path: string) {
+      const request = new Request('https://api.test/api/' + path, {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': '192.0.2.79' },
+      })
+      const result = await app.fetch(request, env(), {} as ExecutionContext)
+      const limit = Number(result.headers.get('x-ratelimit-limit'))
+      expect(limit).toBeGreaterThan(0)
+      return limit - Number(result.headers.get('x-ratelimit-remaining'))
+    }
+    expect(await consumed('ad-attribution')).toBe(1)
+    const routes = ['galleries', 'tags', 'search', 'cases', 'contact-methods', 'galleries/demo']
+    for (const [index, route] of routes.entries()) expect(await consumed(route)).toBe(index + 1)
+    expect(await consumed('ad-attribution/demo')).toBe(2)
   })
 })
 
