@@ -17,6 +17,19 @@
 
 Web 和 API 都部署为 Cloudflare Workers，不使用 Cloudflare Pages。
 
+## 多账户登录
+
+同一个 Wrangler 登录可以访问多个 Cloudflare 账户。新工作树没有此前选过的账户时，`whoami` 成功后，非交互命令仍可能提示无法选择账户。可从拥有项目域名、两个 Worker 和目标 D1 的同一账户核对账户 ID。在当前工作树的 `packages/api/.env.local` 和 `packages/web/.env.local` 中设置相同的 `CLOUDFLARE_ACCOUNT_ID`，保留各自其他配置。这两个文件由 Git 忽略，新的工作树不会继承它们。登录交给 Wrangler 管理，无需将令牌写入项目或设置全局默认账户。
+
+以下命令只读。分别比较最新一条部署的 ID、版本和流量比例与同一账户中对应 Worker 的记录。以下示例针对生产环境，开发环境使用 `--env dev`。
+
+```bash
+corepack pnpm --filter @meigallery/api exec wrangler deployments list --env="" --json
+corepack pnpm --filter @meigallery/web exec wrangler deployments list --env="" --json
+```
+
+账户选择和账单权限分开核对。能读部署、账单 API 单独提示缺少 `Billing Read` 时，可在同一账户的控制台核对发票。[Wrangler 环境变量](https://developers.cloudflare.com/workers/wrangler/system-environment-variables/) · [Cloudflare 账单接口](https://developers.cloudflare.com/api/billing/usage/methods/get/)
+
 ## 首次初始化
 
 ```bash
