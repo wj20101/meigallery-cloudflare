@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  aggregateAnalyticsDaily,
-  aggregateClickDaily,
-  aggregatePathEdges,
+  rebuildAnalyticsDay,
   cleanupAnalyticsRetention,
 } from './analytics-aggregate'
 
@@ -12,6 +10,9 @@ function createDb() {
   const calls: DbCall[] = []
   const db = {
     calls,
+    async batch(statements: { run: () => Promise<unknown> }[]) {
+      return Promise.all(statements.map(statement => statement.run()))
+    },
     prepare(sql: string) {
       const call: DbCall = { sql, params: [] }
       return {
@@ -21,7 +22,7 @@ function createDb() {
         },
         async run() {
           calls.push(call)
-          return { meta: { changes: 1, rows_written: 1, rows_read: 0, duration: 1 } }
+          return { success: true, meta: { changes: 1, rows_written: 1, rows_read: 0, duration: 1 } }
         },
       }
     },
@@ -33,9 +34,9 @@ describe('analytics-aggregate', () => {
   it('按固定日期幂等重建来源、页面、事件和邀请日报', async () => {
     const db = createDb()
 
-    const result = await aggregateAnalyticsDaily(db as unknown as D1Database, '2026-06-07')
+    await rebuildAnalyticsDay(db as unknown as D1Database, '2026-06-07')
 
-    expect(result).toEqual({ date: '2026-06-07', steps: ['sources', 'pages', 'source-pages', 'events', 'invites'] })
+    expect(db.calls).toHaveLength(13)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_daily_sources'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('INSERT INTO analytics_daily_sources'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('analytics_page_summaries'))).toBe(true)
@@ -55,7 +56,7 @@ describe('analytics-aggregate', () => {
   it('聚合路径边使用 session 内页面顺序并只从权威事实读取转化', async () => {
     const db = createDb()
 
-    await aggregatePathEdges(db as unknown as D1Database, '2026-06-07')
+    await rebuildAnalyticsDay(db as unknown as D1Database, '2026-06-07')
 
     const insert = db.calls.find(call => call.sql.includes('INSERT INTO analytics_path_edges'))
     expect(insert?.sql).toContain('LEAD(aps.route_name)')
@@ -68,7 +69,7 @@ describe('analytics-aggregate', () => {
   it('点击日报重算有效点击，避免重复点击污染指标', async () => {
     const db = createDb()
 
-    await aggregateClickDaily(db as unknown as D1Database, '2026-06-07')
+    await rebuildAnalyticsDay(db as unknown as D1Database, '2026-06-07')
 
     const update = db.calls.find(call => call.sql.includes('UPDATE analytics_click_daily'))
     expect(update?.sql).toContain('raw_click_count - duplicate_click_count')
@@ -86,7 +87,9 @@ describe('analytics-aggregate', () => {
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_events WHERE sampled = 1'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_page_summaries'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_session_summaries'))).toBe(true)
-    expect(db.calls.some(call => call.sql.includes('id NOT IN (SELECT DISTINCT session_id FROM analytics_events)'))).toBe(true)
+    expect(db.calls.some(call => call.sql.includes('e.session_id = analytics_sessions.id'))).toBe(true)
+    expect(db.calls.some(call => call.sql.includes('e.visitor_id = analytics_visitors.id'))).toBe(true)
+    expect(db.calls.some(call => call.sql.includes('s.visitor_id = analytics_visitors.id'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_daily_sources'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_source_page_daily'))).toBe(true)
     expect(db.calls.some(call => call.sql.includes('DELETE FROM analytics_source_click_daily'))).toBe(true)
@@ -96,6 +99,6 @@ describe('analytics-aggregate', () => {
   it('拒绝非法日期，避免 Cron 写入异常分区', async () => {
     const db = createDb()
 
-    await expect(aggregateAnalyticsDaily(db as unknown as D1Database, '2026/06/07')).rejects.toThrow('分析日期格式必须为 YYYY-MM-DD')
+    await expect(rebuildAnalyticsDay(db as unknown as D1Database, '2026/06/07')).rejects.toThrow('分析日期格式必须为 YYYY-MM-DD')
   })
 })

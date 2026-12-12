@@ -90,5 +90,8 @@ jobs:
       - name: 构建前端
         run: pnpm --filter @meigallery/web build
 
+      - name: 验证前端 Worker 的详情状态和归因调用
+        run: node scripts/verify-web-ssr.mjs
+
       - name: 构建 API（dry-run）
         run: pnpm --filter @meigallery/api build

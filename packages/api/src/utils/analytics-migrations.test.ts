@@ -8,14 +8,21 @@ async function readMigration(name: string) {
 }
 
 describe('数据库迁移契约', () => {
-  it('生产基线保留 0001 至 0066 和开发主线正式编号的 0121 索引迁移', async () => {
+  it('生产基线保留 0001 至 0066，仅追加注册补偿和每日维护的独立迁移', async () => {
     const names = (await readdir(MIGRATION_DIR))
-      .filter(name => /^\d{4}_.+\.sql$/.test(name))
+      .filter(name => name.endsWith('.sql'))
       .sort()
     const indexes = names.map(name => Number(name.slice(0, 4)))
 
-    expect(indexes).toEqual([...Array.from({ length: 66 }, (_, index) => index + 1), 121])
-    expect(names.at(-1)).toBe('0121_registration_recovery_user_index.sql')
+    expect(indexes.slice(0, 66)).toEqual(Array.from({ length: 66 }, (_, index) => index + 1))
+    expect(names.slice(66)).toEqual([
+      '0121_registration_recovery_user_index.sql',
+      '0123_daily_maintenance_steps.sql',
+      '0124_analytics_page_visitor_index.sql',
+      '0125_analytics_session_visitor_index.sql',
+      '0126_analytics_events_visitor_index.sql',
+      '0127_invite_registrations_visitor_index.sql',
+    ])
     expect(new Set(indexes).size).toBe(indexes.length)
   })
 

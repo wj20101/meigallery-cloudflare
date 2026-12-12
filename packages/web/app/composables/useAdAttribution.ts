@@ -7,7 +7,7 @@ import type {
   CanonicalConversionEvent,
 } from '@meigallery/shared'
 import { isAdAttributionProvider } from '@meigallery/shared'
-import { isCanonicalConversionEvent } from '@meigallery/shared/constants'
+import { AD_ATTRIBUTION_CONTEXT_COOKIE, isCanonicalConversionEvent } from '@meigallery/shared/constants'
 import { readBrowserAdAttributionSignals } from '~/utils/adAttributionSignals'
 
 export type AdAttributionResolution = 'unresolved' | ServerAdAttributionResolution
@@ -41,6 +41,14 @@ export function useAdAttribution() {
         : provider.value
     }
     if (import.meta.server) {
+      // 无来源且没有可继承的 HttpOnly 上下文时，水合复用空结果，不请求解析接口。
+      const cookie = useRequestHeaders(['cookie']).cookie
+      if (!cookie?.split(';').some(part => part.trimStart().startsWith(AD_ATTRIBUTION_CONTEXT_COOKIE + '='))
+        && !Object.values(readBrowserAdAttributionSignals(route.query)).some(Boolean)) {
+        resetLocalState(provider, resolution, publicConfig, browserEvents)
+        resolvedRouteKey.value = routeKey
+        return null
+      }
       try {
         const normalized = await requestResolution(api, route)
         applyResolvedState(normalized, provider, resolution, publicConfig, browserEvents)

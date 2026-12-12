@@ -658,7 +658,7 @@ INSERT INTO site_settings (key, value) VALUES
 - `/api/conversions/events` 为公开联系命令入口，仅允许提交 `contact`；完成注册由注册 API 的服务端事务创建。`lead`、`complete_registration`、`start_trial` 和 `membership_grant` 的公开提交均返回明确 4xx。
 - 公开转化入口复用应用内兜底限流，并在服务端白名单清洗 metadata；请求不得携带邮箱、手机号、联系方式明文、token、私有 R2 key、完整敏感 URL 或任意广告账户密钥。
 - 当前归因运行时不包含地区判断、营销授权页面、Banner、Consent Cookie、授权 API 或地区策略表。若后续需要合规控制，只能在来源路由之后接入单一 `allow/deny` 输入，不得在平台 adapter 内复制地区逻辑。
-- 首屏 SSR 通过唯一 `PUT /api/ad-attribution` 同时取得可信来源、当前平台公开配置与 Browser 事件目标，并在客户端页面可交互前初始化唯一平台队列；响应不返回 Server destination 或凭证。Contact 外链点击在浏览器同步事件阶段生成严格格式的 `external_event_id`，先写入当前 active provider 的 Pixel 队列，再通过 `keepalive` 请求交给同一个公开 Contact 命令入口；API 独占来源判定、事实去重、Planner、后台指标投影和 Server 投递，不存在第二条分析事实或响应后 Browser 补发路径。
+- 无路由匹配、错误页重渲染和没有来源及历史上下文的匿名首屏跳过解析。有广告来源或可继承上下文的正常首屏 SSR 通过唯一 `PUT /api/ad-attribution` 同时取得可信来源、当前平台公开配置与 Browser 事件目标，并在客户端页面可交互前初始化唯一平台队列；响应不返回 Server destination 或凭证。Contact 外链点击在浏览器同步事件阶段生成严格格式的 `external_event_id`，先写入当前 active provider 的 Pixel 队列，再通过 `keepalive` 请求交给同一个公开 Contact 命令入口；API 独占来源判定、事实去重、Planner、后台指标投影和 Server 投递，不存在第二条分析事实或响应后 Browser 补发路径。
 - 每个平台的 Browser / Server delivery 使用同一 `external_event_id`。Server delivery 只有在平台响应满足严格成功契约时才进入 `accepted`；Google 还必须等待异步诊断进入 `processed`。平台接收或处理完成仍不代表广告归因成功。
 - 仅在存在可信签名来源上下文或服务端已通过同一来源路由器恢复来源时，从 Cloudflare `CF-Connecting-IP` 与原始 `User-Agent` 读取完整网络匹配上下文；两者只能进入 24 小时加密 Outbox。原始 IP/UA 不得进入事实表、分析维度、日志、响应或审计。
 - `/api/admin/attribution/*` 需要 admin+；连接、凭证和事件映射修改需要 owner，并写入 `admin_audit_logs`。
@@ -924,6 +924,12 @@ queued → processing → completed
 - 授权来源不明确。
 
 审核操作：通过 / 退回 / 修改标签 / 修改标题 / 删除敏感文案。
+
+## 每日维护与失败恢复
+
+每 15 分钟的 Cron 在原 API Worker 内检查各步骤。维护日期取调度时间的 UTC 日期，UTC 零点对应北京时间 08:00。`daily_maintenance_steps` 使用任务名和维护日期作为联合主键，独立记录验证码清理、会员提醒、日报重建和保留期清理的进度。首次启动从当日开始。失败和待续步骤可在下一轮继续，中断超过 15 分钟的运行中步骤可由新调度接管。每项每轮最多补一天。
+
+日报按原维护日期的前一天和当天分别在 D1 批事务中重建。清理过期访客时用相关查询核对会话、事件与关联索引。会员提醒每轮处理不超过 5 条，发送前重验资格并领取，明确失败后释放。邮件系统与 D1 无法原子提交，领取后中断或投递结果未知时须核实发送记录。
 
 ## 11. 缓存策略 `[当前实现 / 后续规划]`
 

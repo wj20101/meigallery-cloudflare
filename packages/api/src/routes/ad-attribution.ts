@@ -6,7 +6,7 @@ import type {
   AdBrowserEventTemplate,
   AdBrowserPublicConfig,
 } from '@meigallery/shared'
-import { CANONICAL_CONVERSION_EVENTS } from '@meigallery/shared/constants'
+import { AD_ATTRIBUTION_CONTEXT_COOKIE, CANONICAL_CONVERSION_EVENTS } from '@meigallery/shared/constants'
 import type { Bindings, Variables } from '../index'
 import { resolveAdAttributionRouting, type AdAttributionSignals } from '../services/ad-attribution-routing'
 import {
@@ -22,7 +22,7 @@ import {
 } from '../utils/ad-attribution-context'
 import { loadAttributionCryptoKeys } from '../utils/attribution-crypto'
 
-export const AD_ATTRIBUTION_CONTEXT_COOKIE = 'mei_ad_attribution'
+export { AD_ATTRIBUTION_CONTEXT_COOKIE }
 
 export const adAttributionRoutes = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 

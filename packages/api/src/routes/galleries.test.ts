@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Bindings, Variables } from '../index'
 import { galleryRoutes } from './galleries'
 
@@ -72,6 +72,21 @@ function createExecutionContext() {
 }
 
 describe('公开图库 API', () => {
+  it('默认分页保留精确总数，首页可显式跳过计数', async () => {
+    const db = createDb()
+    const prepare = vi.spyOn(db, 'prepare')
+    const app = createApp()
+    const env = { DB: db } as unknown as Bindings
+    const query = (suffix: string) => app.request('/api/galleries' + suffix, {}, env)
+    expect(await (await query('')).json()).toMatchObject({ total: 0, hasMore: false })
+    expect(prepare.mock.calls.some(([sql]) => sql.includes('COUNT(*)'))).toBe(true)
+    prepare.mockClear()
+    const page = await (await query('?includeTotal=false&sort=hot')).json()
+    expect(page).toMatchObject({ data: [], page: 1, hasMore: false })
+    expect(page).not.toHaveProperty('total')
+    expect(prepare.mock.calls.some(([sql]) => sql.includes('COUNT(*)'))).toBe(false)
+  })
+
   it('同一访客短时间重复访问详情只写入一次浏览量', async () => {
     const app = createApp()
     const db = createDb()

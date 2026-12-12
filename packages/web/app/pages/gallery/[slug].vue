@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePublicDetail } from '~/composables/usePublicDetail'
 import { getPrimaryRegion, getSupportTags } from '~/utils/galleryPresentation'
 import { decodeRouteParam } from '~/utils/routeParam'
 import { buildAbsoluteSeoUrl, buildCanonicalUrl, buildImageGalleryJsonLd, buildJsonLdScript, normalizeSeoSiteUrl } from '~/utils/seoMetadata'
@@ -66,13 +67,12 @@ interface LikeResult {
   likedByMe: boolean
 }
 
-const { data: gallery, error } = await useAsyncData(`gallery-${gallerySlug}`, () =>
-  api<GalleryDetail>(`/api/galleries/${galleryApiSlug}`),
+const { data: gallery, error } = await usePublicDetail(
+  `gallery-${gallerySlug}`, () => api<GalleryDetail>(`/api/galleries/${galleryApiSlug}`),
+  '图库不存在',
 )
 
-if (error.value || !gallery.value) {
-  throw createError({ statusCode: 404, message: '图库不存在' })
-}
+if (error.value) throw error.value
 
 // 计算媒体分类
 const images = computed(() =>
