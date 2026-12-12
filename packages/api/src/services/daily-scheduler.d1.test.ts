@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runDailySteps, type DailyStep } from './daily-scheduler'
 import { sendDueReminders } from './membership-reminders'
@@ -12,7 +13,7 @@ let db: D1Database
 const tick = (time: string, steps: DailyStep[]) => runDailySteps(db, new Date(time + ':00Z'), steps)
 
 beforeEach(async () => {
-  runtime = new Miniflare({ modules: true, script: 'export default {}', d1Databases: ['DB'] })
+  runtime = createStorageRuntime('DB')
   db = await runtime.getD1Database('DB')
   const schema = readFileSync(new URL('../../migrations/0123_daily_maintenance_steps.sql', import.meta.url), 'utf8')
   await db.prepare(schema).run()

@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
-import { Headers as MiniflareHeaders, Miniflare } from 'miniflare'
+import { Headers as MiniflareHeaders } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Bindings, Variables } from '../index'
 import { mediaRoutes } from './media'
@@ -261,7 +262,7 @@ describe('公开媒体访问', () => {
   })
 
   it('R2 原图按 ETag 返回 304，内容更新和转换恢复后返回对应的新图片', async () => {
-    const runtime = new Miniflare({ modules: true, script: 'export default {}', r2Buckets: ['R2'] })
+    const runtime = createStorageRuntime('R2')
     try {
       // Miniflare 的绑定代理使用自身的 Headers 构造函数序列化条件请求。
       vi.stubGlobal('Headers', MiniflareHeaders)

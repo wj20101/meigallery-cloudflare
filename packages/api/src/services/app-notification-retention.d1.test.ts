@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import {
   APP_NOTIFICATION_POLICY_ID,
   purgeExpiredAppNotifications,
@@ -17,12 +18,7 @@ let miniflare: Miniflare
 let db: D1Database
 
 beforeEach(async () => {
-  miniflare = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok") } }',
-    compatibilityDate: '2026-07-12',
-    d1Databases: { DB: `notification-retention-${crypto.randomUUID()}` },
-  })
+  miniflare = createStorageRuntime('DB', '2026-07-12')
   db = (await miniflare.getBindings<{ DB: D1Database }>()).DB
   await db.exec(executableSql(SCHEMA))
   await db.exec(executableSql(CONTENT_LIFECYCLE_MIGRATION))

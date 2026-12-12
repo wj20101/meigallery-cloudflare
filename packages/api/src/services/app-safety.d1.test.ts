@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import {
   claimAdminSafetyReport,
   decideAdminSafetyReport,
@@ -52,12 +53,7 @@ let miniflare: Miniflare
 let db: D1Database
 
 beforeAll(async () => {
-  miniflare = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok") } }',
-    compatibilityDate: '2026-07-12',
-    d1Databases: { DB: 'app-safety' },
-  })
+  miniflare = createStorageRuntime('DB', '2026-07-12')
   db = (await miniflare.getBindings<{ DB: D1Database }>()).DB
   await db.exec(executableSql(`
     PRAGMA foreign_keys = ON;

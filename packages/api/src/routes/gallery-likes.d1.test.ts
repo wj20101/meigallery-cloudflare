@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { Hono } from 'hono'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Bindings, Variables } from '../index'
 import { galleryRoutes } from './galleries'
@@ -16,7 +17,7 @@ app.route('/api/galleries', galleryRoutes)
 app.onError((_error, c) => c.body(null, 500))
 
 beforeAll(async () => {
-  runtime = new Miniflare({ modules: true, script: 'export default {}', d1Databases: ['DB'] })
+  runtime = createStorageRuntime('DB')
   db = (await runtime.getBindings<{ DB: D1Database }>()).DB
   await db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY); INSERT INTO users VALUES (12); CREATE TABLE galleries (id TEXT PRIMARY KEY, status TEXT)")
   const migration = readFileSync(new URL('../../migrations/0013_gallery_interactions.sql', import.meta.url), 'utf8')

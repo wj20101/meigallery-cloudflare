@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { unstable_splitSqlQuery } from 'wrangler'
 import { anonymizeAccountAnalytics } from './app-data-rights-deletions'
 import { REGISTRATION_RECOVERY_WINDOW_SQL, recoverRegistrationConversionFacts } from './registration-conversion-recovery'
@@ -10,7 +11,7 @@ let emulator: Miniflare
 let db: D1Database
 
 beforeAll(async () => {
-  emulator = new Miniflare({ modules: true, script: 'export default {}', d1Databases: { DB: 'privacy' } })
+  emulator = createStorageRuntime('DB')
   db = (await emulator.getBindings<{ DB: D1Database }>()).DB
   for (const file of readdirSync(migrations).filter(file => /^\d{4}_.*\.sql$/.test(file)).sort()) {
     const statements = unstable_splitSqlQuery(readFileSync(new URL(file, migrations), 'utf8'))

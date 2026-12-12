@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Miniflare } from 'miniflare'
+import type { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import type { AppInteractionCollectionRuntimeConfig } from './app-interaction-collections'
 import { purgeExpiredAppViewHistory } from './app-view-history'
 
@@ -10,12 +11,7 @@ let miniflare: Miniflare
 let db: D1Database
 
 beforeEach(async () => {
-  miniflare = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok") } }',
-    compatibilityDate: '2026-07-12',
-    d1Databases: { DB: `view-history-retention-${crypto.randomUUID()}` },
-  })
+  miniflare = createStorageRuntime('DB', '2026-07-12')
   db = (await miniflare.getBindings<{ DB: D1Database }>()).DB
   await db.exec(executableSql(SCHEMA))
   await db.prepare(`

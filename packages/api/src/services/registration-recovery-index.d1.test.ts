@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { Miniflare } from 'miniflare'
+import { createStorageRuntime } from '../../test/storage-runtime'
 import { expect, it } from 'vitest'
 import { REGISTRATION_RECOVERY_WINDOW_SQL } from './registration-conversion-recovery'
 
 it('历史索引只检查当前账号窗口，且可在已有索引的数据库重放', async () => {
-  const runtime = new Miniflare({ modules: true, script: 'export default {}', d1Databases: ['DB'] })
+  const runtime = createStorageRuntime('DB')
   try {
     const db = await runtime.getD1Database('DB')
     await db.exec([
